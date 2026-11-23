@@ -194,6 +194,53 @@
     var c = cls(x.c.ch);
     return !!x.B && (c === "l" || c === "u");
   }
+  /* Лишнее поле у прописной: правка sbR разрывает связку, хотя тело пары ещё «ровное». */
+  function relMargin(lines, refs, sc) {
+    var S = evalS(), edits = S && S.edits, out = [], seen = {};
+    if (!edits) return out;
+    for (var li = 0; li < lines.length; li++) {
+      var ln = lines[li], ref = refs[ln.key] || ln.ref;
+      if (!ref) continue;
+      var yTop = function (cp) { return ln.base - cp * sc; };
+      for (var i = 0; i < ln.chars.length; i++) {
+        var c = ln.chars[i], ch = c.gn || c.ch, e = edits[ch];
+        if (!e || seen[ch]) continue;
+        var g = glyph(ch, ln.key);
+        if (!g || !(g.adv > 0)) continue;
+        var sr = Math.abs(e.sbR || 0), sl = Math.abs(e.sbL || 0), ex = Math.max(sr, sl);
+        if (!ex) continue;
+        var ratio = ex / g.adv;
+        if (ratio < 0.3) continue;
+        var sev = Math.max(0.3, clamp01((ratio - 0.28) / 0.4));
+        var band = /\p{Lu}/u.test(ch) ? ref.cap : ref.xh;
+        seen[ch] = 1;
+        out.push({ t: "tone", body: true, rel: true, marEd: true, ln: li, i: i, ch: ch, gn: ch, key: ln.key, dev: ratio, sev: sev,
+          x0: ln.ox + (c.x / sc) * sc, x1: ln.ox + ((c.x / sc) + g.adv) * sc, y0: yTop(band), y1: ln.base });
+      }
+    }
+    return out;
+  }
+  function bodyMargin(lines, refs, sc) {
+    var S = evalS(), edits = S && S.edits, out = [];
+    if (!edits) return out;
+    for (var li = 0; li < lines.length; li++) {
+      var ln = lines[li], ref = refs[ln.key] || ln.ref;
+      if (!ref) continue;
+      var yTop = function (cp) { return ln.base - cp * sc; };
+      for (var i = 0; i < ln.chars.length; i++) {
+        var c = ln.chars[i], ch = c.gn || c.ch, e = edits[ch];
+        if (!e || !e.sbR || !/\p{Lu}/u.test(ch)) continue;
+        var g = glyph(ch, ln.key);
+        if (!g || !(g.adv > 0)) continue;
+        var ratio = e.sbR / g.adv;
+        if (ratio < 0.35 || ratio > 0.85) continue;
+        var sev = Math.max(0.35, clamp01((ratio - 0.32) / 0.35));
+        out.push({ t: "tone", body: true, marCap: true, marEd: true, ln: li, i: i, ch: ch, gn: ch, key: ln.key, dev: ratio, sev: sev,
+          x0: ln.ox + (c.x / sc) * sc, x1: ln.ox + ((c.x / sc) + g.adv) * sc, y0: yTop(ref.cap), y1: ln.base });
+      }
+    }
+    return out;
+  }
   function measure(prev, lines, refs, sc, HM) {
     var items = [], gc = {}, br = {}, li, old = {};
     prev.forEach(function (it) { old[it.t + "|" + it.ln + "|" + it.i] = it; });
@@ -257,7 +304,19 @@
         var dev = p.m.a / t - 1;
         if (p.m.min < 1e8 && p.m.min > 1.2 * flat) dev = Math.max(dev, 0.9 * (p.m.min / flat - 1));
         var cyr = /[\u0400-\u04FF]/;
-        var sev = sevPair(dev, p.ca === "u" || p.cb === "u", !(cyr.test(p.A.c.ch) && cyr.test(p.B.c.ch))), touch = false;
+        var capBr = p.ca === "u" && p.cb === "l";
+        var sev = sevPair(dev, (p.ca === "u" || p.cb === "u") && !capBr, !(cyr.test(p.A.c.ch) && cyr.test(p.B.c.ch))), touch = false;
+        if (capBr) {
+          var tCap = rf.t.cap > 0 ? rf.t.cap : (rf.flat.cap > 0 ? rf.flat.cap : t);
+          var Dcap = rf.D.cap > 0 ? rf.D.cap : ref.D.cap;
+          if (tCap > 0 && Dcap > 0) {
+            var mCap = HM.areaGap(p.A.P, p.B.P, p.dx, N, Dcap), dCap = mCap.a / tCap - 1;
+            if (dCap > 0.12) {
+              dev = Math.max(dev, dCap);
+              sev = Math.max(sev, sevPair(dCap, false, false));
+            }
+          }
+        }
         if (p.ca !== "u" && p.cb !== "u" && p.m.min < 1e8 && p.m.min <= Math.max(2, 0.12 * flat)) { touch = true; sev = Math.max(sev, 0.78); }
         if ((p.ca === "p" || p.cb === "p") && dev > 0) sev = 0;
         var bandH = p.band === "cap" ? ref.cap : ref.xh;
@@ -347,6 +406,16 @@
   function verdictFor(score) {
     return score >= 90 ? "Читается ровно." : score >= 78 ? "Ровно, но есть места, где глаз споткнётся." : score >= 60 ? "Пятно неровное, сбои видны в тексте." : "Пятно рваное, глаз спотыкается на каждой строке.";
   }
+  function hasMarginEdits(S) {
+    var e = S && S.edits;
+    if (!e) return false;
+    return Object.keys(e).some(function (ch) { var x = e[ch]; return x && (x.sbL || x.sbR); });
+  }
+  function polishVerdict(res) {
+    if (!res || typeof res.score !== "number") return;
+    var hot = (res.top && res.top.length) || (res.finds && res.finds.some(function (f) { return f.sev >= 0.25; }));
+    if (hot && res.score >= 90 && res.verdict === "Читается ровно.") res.verdict = "Ровно, но есть места, где глаз споткнётся.";
+  }
   function post(res, list, lines) {
     if (!res) return res;
     var out = list.filter(function (it) {
@@ -367,6 +436,38 @@
         if (res.verdict && res.verdict === verdictFor(before)) res.verdict = verdictFor(res.score);
       }
     }
+    var marSeen = {}, mar = list.filter(function (it) {
+      if (!((it.marEd || it.marCap) && it.sev >= 0.25)) return false;
+      if (it.marEd && marSeen[it.ch]) return false;
+      if (it.marEd) marSeen[it.ch] = 1;
+      return true;
+    });
+    if (mar.length) {
+      var pen = 0;
+      mar.forEach(function (it, n) {
+        pen += 7 * Math.pow(it.sev, 1.5) * (n < 8 ? 1 : 0.5);
+        if (!res.finds) return;
+        if (it.marEd) {
+          var S = evalS(), e = S && S.edits && S.edits[it.ch], sd = e && Math.abs(e.sbR || 0) >= Math.abs(e.sbL || 0) ? "r" : "l";
+          res.finds = res.finds.filter(function (f) { return !(f.t === "tone" && f.ch === it.ch); });
+          var g = { t: "side", ch: it.ch, sd: sd, key: it.key, gs: [{ items: [it], sev: it.sev, g: { sev: it.sev, items: [it] } }], n: 1, dev: it.dev, sev: it.sev, items: [it], rank: it.sev * 1.15, k: "s:" + it.key + it.ch + sd };
+          it.f = g;
+          res.finds.push(g);
+        } else if (!it.f) {
+          var g0 = { t: it.t, items: [it], sev: it.sev, rank: it.sev, k: "m:" + it.ln + "." + it.i, dev: it.dev };
+          it.f = g0;
+          res.finds.push(g0);
+        }
+      });
+      var before = res.score;
+      if (typeof before === "number" && isFinite(before)) {
+        res.score = Math.max(0, Math.min(100, Math.round(before - pen)));
+        if (res.verdict && res.verdict === verdictFor(before)) res.verdict = verdictFor(res.score);
+      }
+      res.finds.sort(function (a, b) { return b.rank - a.rank; });
+      res.top = res.finds.slice(0, 5);
+    }
+    polishVerdict(res);
     var cv = coverage(lines);
     res.gtUsed = cv.used.length;
     res.gtSkipped = cv.skipped;
@@ -457,6 +558,7 @@
       if ((punct(it.a) || punct(it.b)) && d > 0) sv = 0;
       if (add) {
         if (sv > it.sev) { it.dev = d; it.sev = sv; }
+        if (sv >= 0.25) it.marEd = true;
         return;
       }
       it.dev = d;
@@ -586,6 +688,70 @@
   }
   var sevPairStd0 = function (d) { return d < 0 ? clamp01((-d - 0.25) / 0.40) : clamp01((d - 0.40) / 0.50); };
 
+  function solveDelta(sites, t, HM) {
+    var f = function (d) {
+      var s = 0, i;
+      for (i = 0; i < sites.length; i++) {
+        var x = sites[i];
+        s += HM.areaGap(x.PA, x.PB, x.dx + d, x.n, x.D).a;
+      }
+      return s / sites.length - t;
+    };
+    var lo = -260, hi = 260, i;
+    if (f(lo) > 0) return lo;
+    if (f(hi) < 0) return hi;
+    for (i = 0; i < 30; i++) {
+      var m = (lo + hi) / 2;
+      if (f(m) < 0) lo = m; else hi = m;
+    }
+    return (lo + hi) / 2;
+  }
+  function toastWithScore(prefix, HM) {
+    var tail = "";
+    try {
+      var res = lastRes();
+      if (res && typeof res.score === "number" && isFinite(res.score)) tail = " Оценка: " + res.score + ".";
+    } catch (e) { /* ignore */ }
+    window.toast(prefix + tail);
+    var el = document.querySelector(".toast, .toast-msg, [role='status'].toast");
+    if (el) el.textContent = prefix + tail;
+  }
+  function fixSideField(f, HM) {
+    if (!f || f.t !== "side") return false;
+    var sites = [], i;
+    for (i = 0; i < f.gs.length; i++) {
+      var g = f.gs[i];
+      if (g.items && g.items[0] && g.items[0].site) sites.push(g.items[0].site);
+    }
+    if (!sites.length) return false;
+    var t = med(sites.map(function (s) { return s.t; }));
+    var d = Math.round(solveDelta(sites, t, HM));
+    if (!d) return false;
+    var S = evalS(), k = f.sd === "r" ? "sbR" : "sbL", e = S.edits[f.ch] || (S.edits[f.ch] = {});
+    var v0 = e[k] || 0, v1 = Math.max(-120, Math.min(120, v0 + d));
+    window.snap();
+    if (v1) e[k] = v1; else delete e[k];
+    if (!Object.keys(S.edits[f.ch]).length) delete S.edits[f.ch];
+    window.bump();
+    HM.refresh();
+    toastWithScore("Поле " + f.ch + (f.sd === "r" ? " справа: " : " слева: ") + (v0 < 0 ? "−" : "") + Math.abs(v0) + " → " + (v1 < 0 ? "−" : "") + Math.abs(v1) + ".", HM);
+    return true;
+  }
+  function relFixField(f, HM) {
+    if (!f || f.t !== "side") return false;
+    var S = evalS();
+    if (!S) return false;
+    var k = f.sd === "r" ? "sbR" : "sbL", e = S.edits[f.ch];
+    if (!e || !e[k]) return false;
+    var v0 = e[k];
+    window.snap();
+    delete e[k];
+    if (!Object.keys(e).length) delete S.edits[f.ch];
+    window.bump();
+    HM.refresh();
+    toastWithScore("Поле " + f.ch + (f.sd === "r" ? " справа" : " слева") + " возвращено к рисунку шрифта (" + (v0 < 0 ? "−" : "") + Math.abs(v0) + " → 0).", HM);
+    return true;
+  }
 
   /* «Исправить кернинг»: штатное решение доводит среднее белое до нормы, но у рукописных знаков с вылетом штриха
      пара может остаться касающейся. Здесь сдвиг ещё и оставляет просвет не меньше чистого. */
@@ -623,17 +789,20 @@
     }
     window.persist();
     window.schedule();
-    window.toast("Кернинг " + f.a + f.b + ": " + (v0 < 0 ? "−" : "") + Math.abs(v0) + " → " + (v1 < 0 ? "−" : "") + Math.abs(v1));
     if (want !== v1 && typeof window.bump === "function") window.bump();
     HM.refresh();
+    toastWithScore("Кернинг " + f.a + f.b + ": " + (v0 < 0 ? "−" : "") + Math.abs(v0) + " → " + (v1 < 0 ? "−" : "") + Math.abs(v1) + ".", HM);
     return true;
   }
   function wireFix(HM) {
     document.addEventListener("click", function (e) {
-      var b = e.target.closest && e.target.closest('#heat-rep [data-rp="fix"],#heat-tip [data-ha="fix"]');
+      var b = e.target.closest && e.target.closest('#heat-rep [data-rp],#heat-tip [data-ha]');
       if (!b) return;
-      var S = evalS();
-      if (S && (S.fontId === FONT || INTENT[S.fontId])) return;
+      var rp = b.getAttribute("data-rp") || b.getAttribute("data-ha");
+      if (rp !== "fix" && rp !== "fixs" && rp !== "fixrel") return;
+      var S = evalS(), id = S && S.fontId, rel = id && INTENT[id], body = id === FONT;
+      if (rp === "fixs" && !body && !rel) return;
+      if (rp === "fix" && (body || rel)) return;
       var f = null, tip = b.closest("#heat-tip");
       if (tip) f = tip._f;
       else {
@@ -641,7 +810,11 @@
         f = res && res.top && res.top[+b.dataset.i];
       }
       var done = false;
-      try { done = safeFix(f, HM); } catch { done = false; }
+      try {
+        if (rp === "fixrel") done = relFixField(f, HM);
+        else if (rp === "fixs" && body) done = fixSideField(f, HM);
+        else if (rp === "fix") done = safeFix(f, HM);
+      } catch (err) { done = false; }
       if (!done) return;
       e.stopImmediatePropagation();
       e.preventDefault();
@@ -662,8 +835,17 @@
       if (!items.some(function (x) { return x.body || x.rel; })) {
         list = clean(items, lines);
         if (curSc && enough(lines)) list = fill(list, lines, refs, curSc, HM);
-        if (body && curSc) list = measure(list, lines, refs, curSc, HM);
-        if (!body && curSc) relative(list, lines, refs, curSc, HM, kinds || {}, !kinds);
+        if (body && curSc) {
+          list = measure(list, lines, refs, curSc, HM);
+          list = list.concat(bodyMargin(lines, refs, curSc));
+        }
+        if (!body && curSc) {
+          relative(list, lines, refs, curSc, HM, kinds || {}, !kinds);
+          if (kinds && hasMarginEdits(S)) {
+            relative(list, lines, refs, curSc, HM, {}, true);
+            list = list.concat(relMargin(lines, refs, curSc));
+          }
+        }
         markWords(list, lines, body ? null : kinds);
       }
       relaxMin(list, refs);
@@ -735,12 +917,18 @@
     }
     var res = lastRes();
     if (rep && rep.querySelector(".hr-score")) {
-      var noFix = body || rel;
-      if (noFix) {
-        rep.querySelectorAll('[data-rp="fix"],[data-rp="fixs"]').forEach(function (b) {
-          if (b.closest("li") && !b.closest("li").querySelector('[data-rp="glyph"]')) {
-            b.setAttribute("data-rp", "glyph"); b.textContent = "Открыть знак";
-          } else b.remove();
+      if (body || rel) {
+        rep.querySelectorAll('[data-rp="fix"]').forEach(function (b) {
+          var li = b.closest("li");
+          if (li && li.querySelector('[data-rp="fixs"],[data-rp="fixrel"]')) b.remove();
+        });
+        rep.querySelectorAll('[data-rp="fixs"]').forEach(function (b) {
+          if (rel) {
+            b.setAttribute("data-rp", "fixrel");
+            b.textContent = "Вернуть поле как в рисунке";
+          } else if (body) b.textContent = "Исправить поле";
+          var li = b.closest("li"), a = li && li.querySelector(".hr-a");
+          if (a) a.insertBefore(b, a.firstChild);
         });
       }
       var other = rep.querySelector(".hr-intent:not(.hr-body-note):not(.hr-cnt-note)");
@@ -767,7 +955,13 @@
         if (!S2 || !(S2.fontId === FONT || INTENT[S2.fontId])) return;
         var acts = tip.querySelector(".ht-a");
         if (!acts) return;
-        acts.querySelectorAll('[data-ha="fix"],[data-ha="fixs"],[data-ha="kern"]').forEach(function (b) { b.remove(); });
+        acts.querySelectorAll('[data-ha="fix"],[data-ha="kern"]').forEach(function (b) { b.remove(); });
+        acts.querySelectorAll('[data-ha="fixs"]').forEach(function (b) {
+          if (INTENT[S2.fontId]) {
+            b.setAttribute("data-ha", "fixrel");
+            b.textContent = "Вернуть поле как в рисунке";
+          } else if (S2.fontId === FONT) b.textContent = "Исправить поле";
+        });
         if (!acts.querySelector("button")) {
           var g = document.createElement("button");
           g.type = "button"; g.className = "btn sm"; g.setAttribute("data-ha", "glyph"); g.textContent = "Открыть знак";

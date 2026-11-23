@@ -1,4 +1,5 @@
 // «Сравнение шрифтов»: входы, плашка, экран, избранное, черновики, история, геометрия карточек.
+import { mkdirSync, writeFileSync } from "node:fs";
 import { createSuite, openPage, sleep, assert, eq } from "./lib.mjs";
 
 const Q = (s) => JSON.stringify(s);
@@ -337,9 +338,15 @@ export default async function run() {
       await sleep(500);
       v = await r();
       eq(v.t, "Две строки", "текст чипа во включённом режиме");
+      eq(await page.ev(`document.querySelector('#cmpb').getAttribute('aria-pressed')`), "true", "aria-pressed включённого чипа");
       eq(v.s, "Вариант для второй строки", "aria-label списка вариантов");
+      const opts = await page.ev(`[...document.querySelectorAll('#cmpsrc option')].map(o=>o.textContent.trim())`);
+      assert(opts.length >= 2, "мало вариантов: " + opts.join("|"));
+      assert(!opts.some((t) => /^с\s/i.test(t)), "подписи вариантов с «с»: " + opts.join("|"));
+      assert(!opts.some((t) => /светлое/i.test(t) && /^с\s/i.test(t)), "«с Светлое» не убрано");
       await page.ev(`document.querySelector('#cmpb').click()`);
       await sleep(300);
+      eq(await page.ev(`document.querySelector('#cmpb').getAttribute('aria-pressed')`), "false", "aria-pressed выключенного чипа");
     });
     await t.check("история редактора: «Сравнить» у исходного состояния открывает «Ваша версия / исходный»", async () => {
       await page.ev(`(()=>{const k=PARAMS[0][0],e=document.querySelector('#p_'+k);e.value=String(+e.value+(+e.max-+e.min)*0.25);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))})()`);
@@ -397,6 +404,12 @@ export default async function run() {
       await sleep(1000);
       eq(await page.ev(`(0,eval)("S").tab`), "profile", "возврат в профиль");
       eq((await sel(page)).length, 2, "выбор сохранился после закрытия");
+      const pick = (await sel(page)).slice().sort();
+      await reload(page, "profile");
+      await sleep(1200);
+      eq((await sel(page)).slice().sort(), pick, "черновики в выборе после перезагрузки");
+      assert((await sel(page)).every((k) => k.indexOf("d:") === 0), "после перезагрузки остались черновики");
+      assert(await page.ev(`document.querySelector('#cmp-tray').classList.contains('on')`), "плашка черновиков после перезагрузки");
       await page.ev(`GT_COMPARE.clear()`);
     });
 
@@ -462,6 +475,20 @@ export default async function run() {
       assert(sx, "горизонтальная прокрутка страницы");
       await page.ev(`document.querySelector('#cmp-close').click()`);
       await sleep(900);
+      await page.ev(`GT_COMPARE.clear()`);
+    });
+    await t.check("телефон 390: образец сравнения с отступом, не вплотную к краю", async () => {
+      await page.ev(`GT_COMPARE.clear();GT_COMPARE.add('volt');GT_COMPARE.add('stroka')`);
+      await page.ev(`document.querySelector('#cmp-go').click()`);
+      await sleep(1800);
+      const inkX = await page.ev(`(()=>{const cv=document.querySelector('#cmp-grid .cmp-card .cmp-sample canvas');const ctx=cv.getContext('2d');const dpr=window.devicePixelRatio||1;const w=cv.width,h=cv.height;const data=ctx.getImageData(0,0,w,h).data;let m=w;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(data[i+3]>20){if(x<m)m=x;}}return m/dpr;})()`);
+      assert(inkX >= 12, "текст прижат к левому краю (x=" + inkX + ")");
+      mkdirSync("/tmp/gx/out", { recursive: true });
+      const shot = await page.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
+      const b64 = shot.result && shot.result.data;
+      if (b64) writeFileSync("/tmp/gx/out/cmp-screen-390.png", Buffer.from(b64, "base64"));
+      await page.ev(`document.querySelector('#cmp-close').click()`);
+      await sleep(800);
       await page.ev(`GT_COMPARE.clear()`);
     });
   } finally { page.close(); }

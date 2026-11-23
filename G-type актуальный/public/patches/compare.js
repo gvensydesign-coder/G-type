@@ -6,6 +6,7 @@
   window.__GT_COMPARE_PATCH__ = true;
 
   var KEY = "gtype-compare-v1";
+  var MODE_KEY = "gtype-compare-v1-mode";
   var MAXN = 4;
   var MAXLEN = 60;
   var STYLE_ID = "gtype-compare-patch";
@@ -241,8 +242,18 @@
     SEL = a.filter(function (k) {
       return typeof k === "string" && (k.indexOf("d:") === 0 || (typeof FONTS !== "undefined" && FONTS[k]));
     }).filter(function (k, i, arr) { return arr.indexOf(k) === i; }).slice(0, MAXN);
+    try {
+      var m = localStorage.getItem(MODE_KEY);
+      if (m === "fav" || m === "drafts") MODE = m;
+    } catch (e) {}
   }
-  function saveSel() { try { localStorage.setItem(KEY, JSON.stringify(SEL)); } catch (e) {} }
+  function saveSel() { try { localStorage.setItem(KEY, JSON.stringify(SEL)); } catch (e) {} saveMode(); }
+  function saveMode() {
+    try {
+      if (MODE) localStorage.setItem(MODE_KEY, MODE);
+      else localStorage.removeItem(MODE_KEY);
+    } catch (e) {}
+  }
   function isDraftKey(k) { return k.indexOf("d:") === 0; }
   function keyName(k) {
     if (isDraftKey(k)) { var m = DRMETA[k.slice(2)]; return m ? m.name : "Черновик"; }
@@ -465,9 +476,9 @@
     b.addEventListener("click", function () {
       var ids = favIds();
       if (ids.length < 2) { say("Для сравнения нужно не меньше двух избранных шрифтов."); return; }
-      if (ids.length <= MAXN) { MODE = null; setSel(ids); openShared(b); return; }
+      if (ids.length <= MAXN) { MODE = null; saveMode(); setSel(ids); openShared(b); return; }
       MODE = MODE === "fav" ? null : "fav";
-      markCards(); renderTray();
+      saveMode(); markCards(); renderTray();
     });
     var fg = $("#favgrid");
     if (fg && !fg.__cmp) {
@@ -525,7 +536,9 @@
     var l = GT_DRAFTS.list(), m = {};
     l.forEach(function (d) { m[d.id] = d; });
     DRMETA = m;
-    SEL = SEL.filter(function (k) { return !isDraftKey(k) || !!m[k.slice(2)]; });
+    if (Object.keys(m).length) {
+      SEL = SEL.filter(function (k) { return !isDraftKey(k) || !!m[k.slice(2)]; });
+    }
   }
   function hookDrafts() {
     var sect = $("#dd-sect");
@@ -543,7 +556,7 @@
         var edit = Object.keys(DRMETA).filter(function (id) { return DRMETA[id].mode === "edit"; });
         if (edit.length < 2) { say("Для сравнения нужно не меньше двух черновиков редактора."); return; }
         MODE = MODE === "drafts" ? null : "drafts";
-        markCards(); renderTray();
+        saveMode(); markCards(); renderTray();
       });
     }
     var grid = $("#dd-grid", sect);
@@ -573,18 +586,50 @@
   }
 
   /* ---------- «Две строки» ---------- */
-  function renameTwoLines() {
+  function twoLinesApply() {
     var b = $("#cmpb");
     if (b) {
-      var t = b.textContent;
-      var n = /А$/.test(t) ? "Две строки с А" : "Две строки";
-      if (t !== n) b.textContent = n;
+      var on = b.classList.contains("on");
+      var n = "Две строки";
+      if (b.textContent !== n) b.textContent = n;
       var title = "Две строки: сейчас и вариант для сравнения";
       if (b.title !== title) b.title = title;
       if (b.getAttribute("aria-label") !== n) b.setAttribute("aria-label", n);
+      var pr = on ? "true" : "false";
+      if (b.getAttribute("aria-pressed") !== pr) b.setAttribute("aria-pressed", pr);
     }
     var s = $("#cmpsrc");
-    if (s && s.getAttribute("aria-label") !== "Вариант для второй строки") s.setAttribute("aria-label", "Вариант для второй строки");
+    if (s) {
+      if (s.getAttribute("aria-label") !== "Вариант для второй строки") s.setAttribute("aria-label", "Вариант для второй строки");
+      $$("option", s).forEach(function (o) {
+        var t = o.textContent.replace(/^с\s+/i, "");
+        if (t !== o.textContent) o.textContent = t;
+      });
+    }
+  }
+  function renameTwoLines() {
+    twoLinesApply();
+    var b = $("#cmpb");
+    if (b && !b.__cmp2l) {
+      b.__cmp2l = 1;
+      b.addEventListener("click", function () { setTimeout(twoLinesApply, 0); setTimeout(twoLinesApply, 50); }, false);
+      new MutationObserver(twoLinesApply).observe(b, { attributes: true, attributeFilter: ["class"], childList: true, characterData: true, subtree: true });
+      var bar = $("#cmpbar");
+      if (bar) new MutationObserver(twoLinesApply).observe(bar, { childList: true, subtree: true, attributes: true });
+    }
+    try {
+      var g = window;
+      if (typeof g.syncCmp === "function" && !g.syncCmp.__cmp2l) {
+        var sc = g.syncCmp;
+        g.syncCmp = function () { sc.apply(this, arguments); twoLinesApply(); };
+        g.syncCmp.__cmp2l = 1;
+      }
+      if (typeof g.cmpOptions === "function" && !g.cmpOptions.__cmp2l) {
+        var co = g.cmpOptions;
+        g.cmpOptions = function () { co.apply(this, arguments); twoLinesApply(); };
+        g.cmpOptions.__cmp2l = 1;
+      }
+    } catch (e) {}
     $$("[data-tip],[title]").forEach(function (e) {
       ["data-tip", "title"].forEach(function (a) {
         var v = e.getAttribute(a);
@@ -862,7 +907,7 @@
     var d = CMP.dom, t = CMP.text || "Аа";
     if (CMP.view === "overlay" && CMP.items.length) {
       var cs = getComputedStyle(d.stage);
-      var W = d.stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+      var W = d.stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2 * padOf() - 4;
       var tot = cells(t).reduce(function (a, c) { return a + c.w; }, 0);
       return Math.floor(W / Math.max(tot, 1) * 1000);
     }
@@ -876,7 +921,10 @@
     });
     return cap;
   }
-  function padOf() { return phone() ? 14 : 18; }
+  function padOf() {
+    var m = parseFloat(css("--s4") || "16") || 16;
+    return phone() ? Math.max(16, m) : 18;
+  }
   function cells(t) {
     return Array.prototype.map.call(t, function (ch) {
       var w = 0;
@@ -975,8 +1023,11 @@
     var cw = d.field.clientWidth, H = Math.round(size * 1.3);
     d.field.style.height = H + "px";
     var f = fitCv(cv), c = f.c;
+    var pad = padOf();
     var tot = cs.reduce(function (a, x) { return a + x.w; }, 0) * sc;
-    var x0 = Math.max(0, (f.w - tot) / 2), base = Math.round(size * 1.0);
+    var inner = Math.max(0, f.w - 2 * pad);
+    var x0 = pad + Math.max(0, (inner - tot) / 2);
+    var base = Math.round(size * 1.0);
     c.strokeStyle = "rgba(20,20,22,.3)"; c.lineWidth = 1; c.setLineDash([]);
     c.beginPath(); c.moveTo(0, base + 0.5); c.lineTo(f.w, base + 0.5); c.stroke();
     c.fillStyle = "#6a6a72"; c.font = "500 12px " + (css("--f-ui") || "Onest, system-ui, sans-serif"); c.textAlign = "right";
@@ -1228,8 +1279,8 @@
       }
       var r = o.apply(this, arguments);
       var tn = tabNow();
-      if (MODE === "fav" && tn !== "fav") MODE = null;
-      if (MODE === "drafts" && tn !== "profile" && tn !== "folder") MODE = null;
+      if (MODE === "fav" && tn !== "fav") { MODE = null; saveMode(); }
+      if (MODE === "drafts" && tn !== "profile" && tn !== "folder") { MODE = null; saveMode(); }
       setTimeout(function () { sweep(); renderTray(); markCards(); }, 0);
       return r;
     };
@@ -1265,8 +1316,10 @@
     var t = 0;
     new MutationObserver(function () { clearTimeout(t); t = setTimeout(sweep, 60); })
       .observe(document.body, { childList: true, subtree: true });
-    if (window.GT_DRAFTS && GT_DRAFTS.whenReady) GT_DRAFTS.whenReady(function () { refreshDraftMeta(); saveSel(); sweep(); renderTray(); });
-    window.addEventListener("storage", function (e) { if (e.key === KEY) { loadSel(); changed(); } });
+    if (window.GT_DRAFTS && GT_DRAFTS.whenReady) GT_DRAFTS.whenReady(function () { refreshDraftMeta(); saveSel(); markCards(); sweep(); renderTray(); });
+    window.addEventListener("storage", function (e) {
+      if (e.key === KEY || e.key === MODE_KEY) { loadSel(); changed(); }
+    });
     window.GT_COMPARE = {
       sel: function () { return SEL.slice(); },
       add: addKey, remove: removeKey, toggle: toggleKey, clear: function () { setSel([]); },

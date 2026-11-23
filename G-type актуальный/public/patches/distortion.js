@@ -13,6 +13,8 @@
     { id: "sy", name: "Высота знаков", min: 60, max: 150, def: 100, fmt: function (v) { return v + "%"; } },
     { id: "jit", name: "Разброс поворота", min: 0, max: 20, def: 0, fmt: function (v) { return v + "°"; }, letter: true },
   ];
+  var FX_ON = { twist: 55, lens: 46, wave: 48, noise: 26, spikes: 58, slice: 46, pix: 42 };
+  var JIT_HINT = "Включите «Свои на букву»: разброс поворота действует на каждую букву отдельно.";
   var FX = [
     { id: "twist", name: "Вихрь", min: -100, max: 100, def: 0, fmt: function (v) { return (v > 0 ? "+" : "") + v; }, sub: [{ id: "twistR", name: "Радиус", min: 30, max: 150, def: 90, fmt: function (v) { return v + "%"; } }] },
     { id: "lens", name: "Линза", min: -100, max: 100, def: 0, fmt: function (v) { return (v > 0 ? "+" : "") + v; }, sub: [{ id: "lensR", name: "Радиус", min: 30, max: 150, def: 90, fmt: function (v) { return v + "%"; } }] },
@@ -527,9 +529,20 @@
     };
   }
 
-  function renderPreview(targetCv, targetCtx, seed, text) {
+  function renderPreview(targetCv, targetCtx, seed, text, variant) {
     if (!OUT || !targetCv || !targetCtx) return;
     var env = envNow(seed, text);
+    if (variant && env.mode === "whole") {
+      var p2 = Object.assign({}, env.p);
+      var fx0 = {};
+      FX.forEach(function (f) { fx0[f.id] = p2[f.id] !== 0; });
+      if (!(fx0.wave || fx0.noise || fx0.slice || p2.jit > 0)) {
+        p2.noise = Math.max(p2.noise, 8 + Math.round(rnd(seed, 2) * 44));
+        if (!p2.noiseS) p2.noiseS = DEF.noiseS;
+        env.p = p2;
+        env.fx = Object.assign({}, env.fx, { noise: true });
+      }
+    }
     var L = env.L;
     var all = [];
     for (var gi = 0; gi < L.res.length; gi++) {
@@ -543,8 +556,13 @@
       }
       all.push(buildGlyph(g, glyphEnv, false));
     }
-    var r = targetCv.parentElement ? targetCv.parentElement.getBoundingClientRect() : { width: cw, height: ch };
-    var w = Math.max(80, Math.round(r.width)), h = Math.max(80, Math.round(r.height));
+    var r = targetCv.getBoundingClientRect();
+    var w = Math.max(32, Math.round(r.width));
+    var h = Math.max(32, Math.round(r.height));
+    if (w < 40 || h < 40) {
+      w = targetCv.id === "dst-cv" ? Math.max(80, cw) : 72;
+      h = targetCv.id === "dst-cv" ? Math.max(80, ch) : 60;
+    }
     var ratio = Math.min(3, window.devicePixelRatio || 1);
     targetCv.width = w * ratio;
     targetCv.height = h * ratio;
@@ -608,7 +626,7 @@
     var items = ui.varRow.querySelectorAll("canvas");
     for (var i = 0; i < 5; i++) {
       var seed = S.variantSeed + i * 97;
-      renderPreview(items[i], items[i].getContext("2d"), seed, S.text);
+      renderPreview(items[i], items[i].getContext("2d"), seed, S.text, true);
     }
   }
 
@@ -645,6 +663,25 @@
         sub.hidden = (bag[f.id] || 0) === 0;
       });
     });
+    if (ui.fxChips) {
+      FX.forEach(function (f, i) {
+        var chip = ui.fxChips[i];
+        if (!chip) return;
+        var on = (bag[f.id] || 0) !== 0;
+        chip.classList.toggle("on", on);
+        chip.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    var jitCtl = ui.sliders.jit;
+    if (jitCtl) {
+      var jitInp = jitCtl.querySelector("input");
+      var jitHint = jitCtl.querySelector(".dst-letter-hint");
+      if (jitInp) {
+        jitInp.disabled = !S.perLetter;
+        jitCtl.classList.toggle("off", !S.perLetter);
+      }
+      if (jitHint) jitHint.hidden = !!S.perLetter;
+    }
     if (ui.swPer) ui.swPer.checked = S.perLetter;
     if (ui.swVar) ui.swVar.checked = S.variants;
     if (ui.spec) ui.spec.textContent = S.text;
@@ -812,8 +849,12 @@
       "#gt-dst-grp .dst-sw{display:flex;align-items:center;gap:var(--s2);min-height:var(--h-sm);font-size:var(--fs-sm);color:var(--text);cursor:pointer}" +
       "#gt-dst-grp .dst-sw input{accent-color:var(--ink);width:16px;height:16px}" +
       "#gt-dst-grp .dst-sub{margin-left:var(--s3);padding-left:var(--s3);border-left:2px solid var(--line)}" +
-      "#gt-dst-grp .dst-vars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s2)}" +
-      "#gt-dst-grp .dst-vars canvas{width:100%;background:var(--canvas);border-radius:var(--r-xs);box-shadow:inset 0 0 0 1px var(--line)}" +
+      "#gt-dst-grp .dst-vars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s2);isolation:isolate}" +
+      "#gt-dst-grp .dst-vars canvas{display:block;width:100%;aspect-ratio:1.2;background:var(--canvas);border-radius:var(--r-xs);box-shadow:inset 0 0 0 1px var(--line)}" +
+      "#gt-dst-grp .dst-fx .chip[aria-disabled=true]{opacity:.72;cursor:default;pointer-events:none}" +
+      "#gt-dst-grp .dst-ctl.off input[type=range]{opacity:.45;cursor:not-allowed}" +
+      "#gt-dst-grp .dst-letter-hint{margin:0;font-size:var(--fs-xs);color:var(--text-2);line-height:1.35}" +
+      "#gt-dst-grp .dst-art{max-height:min(168px,28vh);overflow:hidden}" +
       "#gt-dst-grp .btn.pri-accent{align-self:flex-start;background:var(--accent-press);color:var(--on-accent)}" +
       "#gt-dst-grp .btn.pri-accent:hover{background:var(--accent-hover)}" +
       "@media(max-width:960px){#view-distort{grid-template-columns:1fr;grid-template-rows:minmax(180px,34vh) minmax(0,1fr)}}";
@@ -822,8 +863,9 @@
 
   function mkSlider(def, parent, sub) {
     var d = document.createElement("div");
-    d.className = "dst-ctl ctl" + (sub ? " dst-sub" : "");
+    d.className = "dst-ctl ctl" + (sub ? " dst-sub" : "") + (def.letter ? " dst-letter" : "");
     d.dataset.id = def.id;
+    if (def.letter) d.dataset.letter = "1";
     d.innerHTML =
       '<label for="dst-r-' +
       def.id +
@@ -836,6 +878,7 @@
       '" max="' +
       def.max +
       '" step="1">';
+    if (def.letter) d.innerHTML += '<p class="dst-note dst-letter-hint" hidden>' + JIT_HINT + "</p>";
     parent.appendChild(d);
     var inp = d.querySelector("input");
     inp.addEventListener("input", function () {
@@ -886,12 +929,28 @@
     ctx = cv.getContext("2d");
 
     var fxNames = sec.querySelector("#dst-fxnames");
+    ui.fxChips = [];
     FX.forEach(function (f) {
-      var b = document.createElement("span");
+      var b = document.createElement("button");
+      b.type = "button";
       b.className = "chip sm";
       b.textContent = f.name;
-      b.title = f.name;
+      b.dataset.fx = f.id;
+      b.setAttribute("aria-pressed", "false");
       fxNames.appendChild(b);
+      ui.fxChips.push(b);
+    });
+    fxNames.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-fx]");
+      if (!b) return;
+      var id = b.dataset.fx;
+      var def = FX.filter(function (x) { return x.id === id; })[0];
+      if (!def) return;
+      var bag = S.perLetter && S.selCh ? Object.assign({}, S.p, S.letterP[S.selCh] || {}) : S.p;
+      var cur = bag[id] != null ? bag[id] : DEF[id];
+      var next = cur !== 0 ? 0 : FX_ON[id] != null ? FX_ON[id] : Math.round((def.min + def.max) / 4);
+      setParam(id, next);
+      syncSliders();
     });
 
     POS.forEach(function (p) { mkSlider(p, ui.shared); });
@@ -912,6 +971,8 @@
     sec.querySelector("#dst-apply").addEventListener("click", function () {
       S.text = sampleFromPage();
       if (ui.spec) ui.spec.textContent = S.text;
+      scheduleSave();
+      refreshView();
       queueDraw();
     });
 
@@ -931,8 +992,9 @@
       scheduleSave();
       if (S.variants) {
         S.variantSeed = S.seed;
-        renderVariants();
         ui.varRow.hidden = false;
+        if (OUT) renderVariants();
+        else loadOut(function () { if (S.variants) renderVariants(); });
       } else hideVariants();
     });
 

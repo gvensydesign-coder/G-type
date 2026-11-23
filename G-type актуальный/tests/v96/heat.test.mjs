@@ -170,6 +170,44 @@ export default async function run() {
       assert(!notBack.length, "score not restored: " + notBack.join("; "));
     });
 
+    await t.check("Пропись: разрыв у заглавной (sbR 0,4–0,8) снижает оценку, вердикт не «Читается ровно»", async () => {
+      const r = await page.ev(`(()=>{switchFont('propis');ensureKern();const T=smpDefault(),cnt={};
+        layout(T,'regular',60,4000).lines.forEach(l=>l.chars.forEach(c=>{if(/\\p{Lu}/u.test(c.ch))cnt[c.ch]=(cnt[c.ch]||0)+1;}));
+        const U=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||'Н',adv=window.gfSmart(U,'regular').adv;
+        const base=HEAT.run(T,'regular',60).score;
+        S.edits[U]={sbR:Math.round(adv*.55)};bump();
+        const bad=HEAT.run(T,'regular',60);
+        delete S.edits[U];bump();
+        return {U,base,score:bad.score,verdict:bad.verdict,hit:bad.items.some(i=>i.sev>=0.2)};})()`);
+      assert(r.hit, "cap break not flagged for " + r.U);
+      assert(r.score < r.base - 2, `score ${r.base} -> ${r.score}`);
+      assert(r.verdict !== "Читается ровно.", "verdict: " + r.verdict);
+    });
+
+    await t.check("Аппликация: лишнее поле и «Вернуть поле как в рисунке»", async () => {
+      await page.ev(`(()=>{for(const k of Object.keys(S.edits))delete S.edits[k];switchFont('applik');ensureKern();HEAT.toggle(true);bump();})()`);
+      await sleep(400);
+      const inj = await page.ev(`(()=>{const adv=window.gfSmart('о','regular').adv;
+        const base=HEAT.run(HEAT.TEXT,'regular',24,900).score;
+        S.edits['о']={sbR:Math.round(adv*.5)};bump();
+        return {base,wide:HEAT.run(HEAT.TEXT,'regular',24,900).score};})()`);
+      assert(inj.wide < inj.base - 2, `score ${inj.base} -> ${inj.wide}`);
+      await page.ev(`setTab('proof')`);
+      assert(await waitFor(page, `!!document.querySelector('#heat-rep .hr-score')`, 30, 1000), "report");
+      await page.ev(`HEAT.refresh&&HEAT.refresh()`);
+      await sleep(800);
+      assert(await waitFor(page, `!!document.querySelector('#heat-rep [data-rp=fixrel]')`, 40, 500), "no «Вернуть поле как в рисунке»");
+      await page.ev(`document.querySelector('#heat-rep [data-rp=fixrel]').click()`);
+      await sleep(500);
+      const toast = await page.ev(`(document.querySelector('#toast')||{}).textContent||''`);
+      const after = await page.ev(`(()=>{const w=HEAT.run(HEAT.TEXT,'regular',24,900);return {s:w.score,sb:((0,eval)("S").edits['о']||{}).sbR||0};})()`);
+      assert(after.s >= inj.base - 2, `score after fix ${after.s}, base was ${inj.base}`);
+      assert(after.s > inj.wide, `score ${inj.wide} -> ${after.s}`);
+      assert(Math.abs(after.sb) < 5, "field not cleared: sbR " + after.sb);
+      assert(/Оценка:\s*\d+/.test(toast), "toast without score: «" + toast + "»");
+      await page.ev(`delete (0,eval)("S").edits['о'];bump();setTab('edit')`);
+    });
+
     await t.check("Пропись, Рывок, Капля, Аппликация: score present, intended irregularity is not a defect, a heavy letter is", async () => {
       const r = await page.ev(`(async()=>{const out={};const sl=ms=>new Promise(r=>setTimeout(r,ms));
         for(const id of ['propis','ryvok','kaplya','applik']){switchFont(id);await sl(200);ensureKern();await sl(100);out[id]=await ${DEFECTS};}
