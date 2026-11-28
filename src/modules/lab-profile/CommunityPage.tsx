@@ -97,8 +97,7 @@ export function CommunityPage() {
     <div className="lp-stack">
       <PageHeader
         title="Сообщество"
-        description="Шесть уроков с квизами и четыре челленджа. Прогресс локальный; чужие работы, лайки и рейтинги не реализованы."
-        actions={<MockTag>Без серверного приёма</MockTag>}
+        description="Уроки и челленджи локально в браузере — без серверного приёма."
       />
 
       <div className="ds-segment" role="tablist" aria-label="Разделы сообщества">

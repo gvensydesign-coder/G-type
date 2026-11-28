@@ -48,8 +48,11 @@ export function LibraryPage() {
   const [activeTags, setActiveTags] = useState<string[]>([]);
   const [activeLang, setActiveLang] = useState<string | null>(null);
   const [tagsOpen, setTagsOpen] = useState(false);
+  const [langsOpen, setLangsOpen] = useState(false);
+  const [sampleOpen, setSampleOpen] = useState(false);
   const [preview, setPreview] = useState<FontFamily | null>(null);
   const [sampleText, setSampleText] = useState("");
+  const LANG_PREVIEW = 6;
 
   const setScope = (next: Scope) => {
     const p = new URLSearchParams(params);
@@ -210,31 +213,58 @@ export function LibraryPage() {
         </div>
 
         <div>
-          <p className="lh-sidebar-label">Языки</p>
-          <div className="lh-chip-wrap" role="group" aria-label="Языки">
-            <button
-              type="button"
-              className={`lh-chip ds-focus${!activeLang ? " is-on" : ""}`}
-              aria-pressed={!activeLang}
-              onClick={() => setActiveLang(null)}
-            >
-              Все
-            </button>
-            {ALL_LANGUAGES.map((lang) => {
-              const on = activeLang === lang;
-              return (
-                <button
-                  key={lang}
-                  type="button"
-                  className={`lh-chip ds-focus${on ? " is-on" : ""}`}
-                  aria-pressed={on}
-                  onClick={() => setActiveLang(on ? null : lang)}
-                >
-                  {lang}
-                </button>
-              );
-            })}
-          </div>
+          <button
+            type="button"
+            className="lh-disclose ds-focus"
+            aria-expanded={langsOpen}
+            onClick={() => setLangsOpen((v) => !v)}
+          >
+            <span className="lh-sidebar-label">Языки</span>
+            <span className="lh-disclose-meta">
+              {activeLang ?? "Все"}
+              <span aria-hidden>{langsOpen ? " ▴" : " ▾"}</span>
+            </span>
+          </button>
+          {langsOpen && (
+            <div className="lh-chip-wrap" role="group" aria-label="Языки">
+              <button
+                type="button"
+                className={`lh-chip ds-focus${!activeLang ? " is-on" : ""}`}
+                aria-pressed={!activeLang}
+                onClick={() => setActiveLang(null)}
+              >
+                Все
+              </button>
+              {(ALL_LANGUAGES.length > LANG_PREVIEW
+                ? [
+                    ...ALL_LANGUAGES.slice(0, LANG_PREVIEW),
+                    ...(activeLang &&
+                    !ALL_LANGUAGES.slice(0, LANG_PREVIEW).includes(activeLang)
+                      ? [activeLang]
+                      : []),
+                  ]
+                : ALL_LANGUAGES
+              ).map((lang) => {
+                const on = activeLang === lang;
+                return (
+                  <button
+                    key={lang}
+                    type="button"
+                    className={`lh-chip ds-focus${on ? " is-on" : ""}`}
+                    aria-pressed={on}
+                    onClick={() => setActiveLang(on ? null : lang)}
+                  >
+                    {lang}
+                  </button>
+                );
+              })}
+              {ALL_LANGUAGES.length > LANG_PREVIEW && (
+                <span className="lh-chip-more">
+                  ещё {ALL_LANGUAGES.length - LANG_PREVIEW}
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         {hasFilters && (
@@ -285,19 +315,32 @@ export function LibraryPage() {
               </button>
             )}
           </label>
-          <label className="lh-sample-field">
+          <p className="lh-result-count" aria-live="polite">
+            {filtered.length} из {FONT_CATALOG.length}
+          </p>
+        </div>
+        <div className="lh-sample-row">
+          <button
+            type="button"
+            className="lh-disclose lh-sample-disclose ds-focus"
+            aria-expanded={sampleOpen}
+            onClick={() => setSampleOpen((v) => !v)}
+          >
             <span className="lh-sidebar-label">Образец на карточках</span>
+            <span className="lh-disclose-meta" aria-hidden>
+              {sampleOpen ? "▴" : "▾"}
+            </span>
+          </button>
+          {sampleOpen && (
             <input
               className="ds-field"
               type="text"
               placeholder="Свой текст…"
               value={sampleText}
               onChange={(e) => setSampleText(e.target.value)}
+              aria-label="Образец текста на карточках"
             />
-          </label>
-          <p className="lh-result-count" aria-live="polite">
-            {filtered.length} из {FONT_CATALOG.length}
-          </p>
+          )}
         </div>
 
         {activeTags.length > 0 && (

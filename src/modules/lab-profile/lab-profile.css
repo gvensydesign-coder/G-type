@@ -15,12 +15,14 @@
 .lp-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .lp-scenario {
   text-align: left;
   cursor: pointer;
+  border-radius: var(--radius-popover);
+  padding: var(--space-5);
 }
 
 .lp-scenario-meta {
@@ -108,6 +110,9 @@
 
 .lp-panel {
   padding: var(--space-5);
+  border-radius: var(--radius-popover);
+  border-color: rgb(255 255 255 / 0.85);
+  box-shadow: var(--shadow-card);
 }
 
 .lp-panel h3 {
@@ -303,11 +308,16 @@
 }
 
 .lp-map-list,
-.lp-draft-list,
-.lp-lesson-list {
+.lp-draft-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.lp-lesson-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
 .lp-map-row,
@@ -511,7 +521,7 @@
 .lp-challenge-layout {
   display: grid;
   grid-template-columns: minmax(240px, 320px) 1fr;
-  gap: var(--space-4);
+  gap: var(--space-5);
   align-items: start;
 }
 
@@ -528,10 +538,11 @@
   flex-direction: column;
   gap: 4px;
   width: 100%;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  padding: var(--space-4);
+  border: 1px solid rgb(255 255 255 / 0.85);
+  border-radius: var(--radius-card);
   background: var(--paper);
+  box-shadow: var(--shadow-card);
   text-align: left;
   cursor: pointer;
   transition: background var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
@@ -599,12 +610,12 @@
 
 .lp-terms {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
   margin: 0 0 var(--space-4);
-  padding: var(--space-4);
-  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  border-radius: var(--radius-popover);
   background: var(--well);
-  border: 1px solid var(--line);
+  border: 1px solid rgb(255 255 255 / 0.7);
 }
 
 .lp-terms dt {
@@ -619,11 +630,11 @@
 }
 
 .lp-interactive {
-  padding: var(--space-4);
+  padding: var(--space-5);
   margin-bottom: var(--space-5);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-popover);
   background: var(--well);
-  border: 1px solid var(--line);
+  border: 1px solid rgb(255 255 255 / 0.7);
 }
 
 .lp-interactive-sample {

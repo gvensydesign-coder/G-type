@@ -10,6 +10,12 @@ type Props = {
   previewText?: string;
 };
 
+function stylesLabel(n: number) {
+  if (n === 1) return "1 начертание";
+  if (n >= 2 && n <= 4) return `${n} начертания`;
+  return `${n} начертаний`;
+}
+
 export function FontCard({
   font,
   favorited,
@@ -18,6 +24,8 @@ export function FontCard({
   onPreview,
   previewText,
 }: Props) {
+  const tags = font.tags.slice(0, 2);
+
   return (
     <article className="lh-card ds-catalog-card" data-tone={font.tone}>
       <div className="lh-card-top">
@@ -55,28 +63,16 @@ export function FontCard({
       </p>
       <p className="lh-card-desc">{font.description}</p>
 
-      <div className="lh-card-meta">
-        <span className="lh-pill">{font.year}</span>
-        <span className="lh-pill">
-          {font.styles.length}{" "}
-          {font.styles.length === 1 ? "стиль" : "стил."}
-        </span>
-        <span className="lh-pill">{font.languages.length} яз.</span>
-      </div>
-
-      <div className="lh-card-tags">
-        {font.tags.map((t) => (
-          <span key={t} className="lh-tag">
-            {t}
-          </span>
-        ))}
-      </div>
+      <p className="lh-card-meta-line">
+        {font.year} · {stylesLabel(font.styles.length)}
+        {tags.length > 0 ? ` · ${tags.join(", ")}` : ""}
+      </p>
 
       <div className="lh-card-actions">
         {onPreview && (
           <button
             type="button"
-            className="ds-outline ds-focus"
+            className="lh-card-preview ds-quiet ds-focus"
             onClick={() => onPreview(font)}
           >
             Предпросмотр
@@ -87,7 +83,7 @@ export function FontCard({
           className="ds-primary ds-focus"
           onClick={() => onOpen(font.id)}
         >
-          Открыть в редакторе
+          Открыть
         </button>
       </div>
     </article>

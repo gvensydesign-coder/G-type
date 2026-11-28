@@ -62,7 +62,7 @@ export function HomePage() {
             <Beaker size={16} strokeWidth={1.75} aria-hidden />
             Создать свой
           </Link>
-          <Link to="/favorites" className="ds-outline ds-focus">
+          <Link to="/favorites" className="ds-quiet ds-focus">
             <Heart size={16} strokeWidth={1.75} aria-hidden />
             Избранное
             {favorites.length > 0 ? ` (${favorites.length})` : ""}
