@@ -5,7 +5,6 @@ import {
   Plus,
   Redo2,
   RotateCcw,
-  Save,
   Undo2,
 } from "lucide-react";
 import { GLYPH_SET } from "../../data/fonts";
@@ -102,28 +101,8 @@ export function EditorPage() {
 
   return (
     <div className="es-layout es-layout-editor">
-      <header className="es-toolbar es-toolbar-slim">
-        <div className="es-toolbar-identity">
-          <p className="es-kicker">
-            Редактор · <strong>{family.name}</strong>
-            <span className="es-toolbar-style"> · {styleName}</span>
-          </p>
-        </div>
-        <div className="es-toolbar-meta">
-          <MockTag>Макет</MockTag>
-          <button
-            type="button"
-            className="ds-quiet ds-focus"
-            onClick={() => saveDraft(`${family.name} — правка`)}
-          >
-            <Save size={16} strokeWidth={1.65} />
-            Черновик
-          </button>
-        </div>
-      </header>
-
       <div className="es-canvas-col">
-        <section className="es-panel" aria-label="Знак">
+        <section className="es-panel es-panel-stage" aria-label="Знак">
           <div className="es-panel-body es-dotted es-panel-body-stage">
             <div className="es-glyph-stage">
               {params.metrics && (
@@ -148,8 +127,8 @@ export function EditorPage() {
                   disabled={!history.current.canUndo()}
                   onClick={undo}
                 >
-                  <Undo2 size={16} strokeWidth={1.75} />
-                  <span className="es-float-tip">Отменить</span>
+                  <Undo2 size={18} strokeWidth={1.75} />
+                  <span className="es-float-tip">Отменить · ⌘Z</span>
                 </button>
                 <button
                   type="button"
@@ -158,8 +137,8 @@ export function EditorPage() {
                   disabled={!history.current.canRedo()}
                   onClick={redo}
                 >
-                  <Redo2 size={16} strokeWidth={1.75} />
-                  <span className="es-float-tip">Повторить</span>
+                  <Redo2 size={18} strokeWidth={1.75} />
+                  <span className="es-float-tip">Повторить · ⌘⇧Z</span>
                 </button>
                 <span className="es-float-dock-sep" aria-hidden />
                 <button
@@ -170,7 +149,7 @@ export function EditorPage() {
                     patch({ zoom: Math.max(50, params.zoom - 10) })
                   }
                 >
-                  <Minus size={16} strokeWidth={1.75} />
+                  <Minus size={18} strokeWidth={1.75} />
                   <span className="es-float-tip">Масштаб −</span>
                 </button>
                 <span className="es-float-zoom" aria-live="polite">
@@ -184,7 +163,7 @@ export function EditorPage() {
                     patch({ zoom: Math.min(200, params.zoom + 10) })
                   }
                 >
-                  <Plus size={16} strokeWidth={1.75} />
+                  <Plus size={18} strokeWidth={1.75} />
                   <span className="es-float-tip">Масштаб +</span>
                 </button>
               </div>
@@ -206,7 +185,7 @@ export function EditorPage() {
                       {label.slice(0, 1)}
                     </span>
                     <span className="es-float-label">{label}</span>
-                    <span className="es-float-tip">{label} · макет</span>
+                    <span className="es-float-tip">{label} · mock</span>
                   </button>
                 ))}
                 <span className="es-float-dock-sep" aria-hidden />
@@ -218,7 +197,7 @@ export function EditorPage() {
                 >
                   <span className="es-float-glyph" aria-hidden>≈</span>
                   <span className="es-float-label">Схожие</span>
-                  <span className="es-float-tip">Схожие · макет</span>
+                  <span className="es-float-tip">Схожие · mock</span>
                 </button>
               </div>
             </div>
@@ -296,9 +275,12 @@ export function EditorPage() {
         <div className="es-inspector-scroll">
           {tab === "params" && (
             <>
-              <div>
-                <p className="es-group-label">Начертание</p>
-                <div className="ds-segment" role="group" aria-label="Начертание">
+              <div className="es-insp-block">
+                <div className="es-insp-block-head">
+                  <p className="es-group-label">Начертание</p>
+                  <MockTag>Макет</MockTag>
+                </div>
+                <div className="ds-segment es-style-segment" role="group" aria-label="Начертание">
                   {family.styles.map((s) => (
                     <button
                       key={s}

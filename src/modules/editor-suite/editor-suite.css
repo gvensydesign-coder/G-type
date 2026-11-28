@@ -41,8 +41,9 @@
 
 .es-layout-editor {
   grid-template-columns: minmax(0, 1fr) var(--inspector-width, 340px);
-  grid-template-rows: auto minmax(0, 1fr);
-  min-height: calc(100vh - 120px);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: calc(100vh - 100px);
+  gap: var(--space-4);
 }
 
 .es-kicker {
@@ -124,38 +125,40 @@
 
 .es-canvas-col {
   display: grid;
-  grid-template-rows: minmax(240px, 1.05fr) minmax(180px, 0.95fr);
-  gap: var(--space-3);
+  grid-template-rows: minmax(320px, 1.2fr) minmax(140px, 0.8fr);
+  gap: var(--space-4);
   min-width: 0;
   min-height: 0;
 }
 
 /* Floating stadium docks — primary chrome over dotted canvas */
 .es-float-dock {
-  --glass-alpha: 0.74;
+  --glass-alpha: 0.72;
   position: absolute;
   left: 50%;
-  bottom: var(--space-4);
+  bottom: var(--space-5);
   transform: translateX(-50%);
   z-index: 4;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 8px 14px;
+  gap: 8px;
+  min-height: 56px;
+  padding: 10px 16px;
   border-radius: var(--radius-pill);
   background: rgb(var(--glass-tint) / var(--glass-alpha));
-  backdrop-filter: blur(calc(var(--glass-blur) + 4px));
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 4px));
-  border: 1px solid rgb(255 255 255 / 0.85);
+  backdrop-filter: blur(calc(var(--glass-blur) + 6px));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 6px));
+  border: 1px solid rgb(255 255 255 / 0.88);
   box-shadow: var(--shadow-float), var(--keyline);
   animation: es-dock-in var(--open) var(--ease) both;
 }
 
 .es-float-dock-primary {
-  min-width: min(420px, 92%);
+  min-width: min(560px, 94%);
+  min-height: 60px;
   justify-content: center;
-  gap: 6px;
-  padding: 10px 16px;
+  gap: 8px;
+  padding: 12px 18px;
 }
 
 @keyframes es-dock-in {
@@ -172,8 +175,8 @@
 .es-float-dock-sep {
   width: 1px;
   height: 28px;
-  margin: 0 6px;
-  background: var(--line);
+  margin: 0 4px;
+  background: rgb(0 0 0 / 0.1);
   flex-shrink: 0;
 }
 
@@ -182,10 +185,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 44px;
   height: 44px;
-  padding: 0 10px;
+  padding: 0 12px;
   border: none;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -198,8 +201,9 @@
 }
 
 .es-float-tool-labeled {
-  min-width: 72px;
-  padding: 0 14px;
+  min-width: 92px;
+  height: 40px;
+  padding: 0 16px;
 }
 
 .es-float-glyph {
@@ -213,21 +217,28 @@
 }
 
 .es-float-tool:hover:not(:disabled) {
-  background: rgb(255 255 255 / 0.55);
+  background: var(--well);
   color: var(--ink);
+}
+
+.es-float-tool:disabled:not(.is-on):not([aria-pressed="true"]) {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .es-float-tool[aria-pressed="true"],
 .es-float-tool.is-on {
   background: var(--paper);
   color: var(--ink);
-  box-shadow: var(--shadow-control), inset 0 1px 0 rgb(255 255 255 / 0.95),
-    inset 0 -1px 2px rgb(28 27 39 / 0.06);
+  box-shadow: var(--shadow-control), var(--keyline),
+    inset 0 -1px 2px rgb(28 27 39 / 0.08);
 }
 
-.es-float-tool:disabled {
-  opacity: 0.55;
+.es-float-tool.is-on:disabled,
+.es-float-tool[aria-pressed="true"]:disabled {
+  opacity: 1;
   cursor: not-allowed;
+  color: var(--ink);
 }
 
 .es-float-tool:focus-visible {
@@ -238,28 +249,36 @@
 .es-float-tip {
   pointer-events: none;
   position: absolute;
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + 10px);
   left: 50%;
-  transform: translateX(-50%) translateY(2px);
-  padding: 6px 10px;
+  transform: translateX(-50%) translateY(4px);
+  padding: 7px 12px;
   border-radius: var(--radius-popover);
   background: var(--paper);
-  border: 1px solid rgb(255 255 255 / 0.8);
+  border: 1px solid rgb(255 255 255 / 0.85);
   box-shadow: var(--shadow-float);
   color: var(--ink);
   font: var(--type-meta);
   white-space: nowrap;
   opacity: 0;
+  z-index: 5;
   transition: opacity var(--open) var(--ease), transform var(--open) var(--ease);
+}
+
+.es-float-tip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--paper);
 }
 
 .es-float-tool:hover .es-float-tip,
 .es-float-tool:focus-visible .es-float-tip {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
-  transition:
-    opacity var(--open) var(--ease),
-    transform var(--open) var(--ease);
 }
 
 .es-float-dock-aux {
@@ -268,6 +287,9 @@
   bottom: auto;
   top: var(--space-4);
   transform: none;
+  min-height: 52px;
+  padding: 8px 14px;
+  gap: 6px;
   animation: es-dock-aux-in var(--open) var(--ease) both;
 }
 
@@ -283,7 +305,14 @@
 }
 
 .es-float-zoom {
-  min-width: 40px;
+  min-width: 44px;
+  height: 32px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--well);
   text-align: center;
   font: var(--type-meta);
   color: var(--secondary);
@@ -301,11 +330,17 @@
   min-height: 0;
 }
 
+.es-panel-stage {
+  border: none;
+  box-shadow: var(--shadow-card);
+}
+
 .es-panel-body-stage {
   padding: 0;
   display: flex;
   flex-direction: column;
-  min-height: 280px;
+  min-height: 360px;
+  flex: 1;
 }
 
 .es-panel-head {
@@ -338,7 +373,7 @@
 
 .es-dotted {
   background-color: var(--canvas);
-  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(101 101 114 / 0.22) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
@@ -347,7 +382,7 @@
   display: grid;
   place-items: center;
   flex: 1;
-  min-height: 320px;
+  min-height: 380px;
   border-radius: var(--radius-control);
   overflow: visible;
 }
@@ -474,18 +509,41 @@
 .es-inspector-scroll {
   flex: 1;
   overflow: auto;
-  padding: var(--space-4);
+  padding: var(--space-5);
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
 }
 
+.es-insp-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.es-insp-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.es-insp-block-head .es-group-label {
+  margin: 0;
+}
+
 .es-group-label {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-3);
   font: var(--type-meta);
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+
+.es-style-segment button[aria-selected="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-control), var(--keyline);
 }
 
 .es-hint {

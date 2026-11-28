@@ -1,13 +1,14 @@
-import { NavLink, Outlet, Link } from "react-router-dom";
+import { NavLink, Outlet, Link, useLocation } from "react-router-dom";
 import {
   CheckSquare,
   Columns2,
   MoveHorizontal,
   PenTool,
+  Save,
   Type,
   Beaker,
 } from "lucide-react";
-import { useActiveFamily } from "../state/AppState";
+import { useActiveFamily, useAppState } from "../state/AppState";
 import "./LabWorkspace.css";
 
 const TOOLS = [
@@ -21,6 +22,9 @@ const TOOLS = [
 /** Nested work tools under Лаборатория — not in primary rail. */
 export function LabWorkspace() {
   const family = useActiveFamily();
+  const { saveDraft } = useAppState();
+  const location = useLocation();
+  const isEditor = location.pathname.includes("/lab/work/editor");
 
   return (
     <div className="lab-work">
@@ -35,21 +39,33 @@ export function LabWorkspace() {
           </span>
           <span className="lab-work-family">{family.name}</span>
         </div>
-        <nav className="lab-work-tabs" aria-label="Инструменты шрифта">
-          {TOOLS.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                `ds-focus${isActive ? " active" : ""}`
-              }
-              aria-label={label}
+        <div className="lab-work-actions">
+          <nav className="lab-work-tabs" aria-label="Инструменты шрифта">
+            {TOOLS.map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                className={({ isActive }) =>
+                  `ds-focus${isActive ? " active" : ""}`
+                }
+                aria-label={label}
+              >
+                <Icon size={14} strokeWidth={1.65} aria-hidden />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          {isEditor && (
+            <button
+              type="button"
+              className="lab-work-draft ds-quiet ds-focus"
+              onClick={() => saveDraft(`${family.name} — правка`)}
             >
-              <Icon size={14} strokeWidth={1.65} aria-hidden />
-              {label}
-            </NavLink>
-          ))}
-        </nav>
+              <Save size={16} strokeWidth={1.65} />
+              Черновик
+            </button>
+          )}
+        </div>
       </div>
       <div className="lab-work-body">
         <Outlet />
