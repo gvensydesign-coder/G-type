@@ -1,0 +1,258 @@
+export type FontTone = "articles" | "video" | "product";
+
+export type FontFamily = {
+  id: string;
+  name: string;
+  tags: string[];
+  tone: FontTone;
+  styles: string[];
+  sample: string;
+  description: string;
+  axes?: string[];
+};
+
+/** Sample catalog: 10 named families from product docs + 9 complementary entries for v1 UI. */
+export const FONT_CATALOG: FontFamily[] = [
+  {
+    id: "volt",
+    name: "Вольт",
+    tags: ["гротеск", "дисплей", "кириллица"],
+    tone: "product",
+    styles: ["Regular", "Medium", "Bold"],
+    sample: "Энергия формы",
+    description: "Электричный гротеск с острыми терминалами.",
+    axes: ["wght", "wdth"],
+  },
+  {
+    id: "kvadra",
+    name: "Квадра",
+    tags: ["геометрия", "sans", "кириллица"],
+    tone: "articles",
+    styles: ["Light", "Regular", "Bold"],
+    sample: "Квадратная сетка",
+    description: "Геометрический sans с жёсткой модульной логикой.",
+  },
+  {
+    id: "propis",
+    name: "Пропись",
+    tags: ["рукописный", "текст", "кириллица"],
+    tone: "video",
+    styles: ["Regular", "Italic"],
+    sample: "Пишу от руки",
+    description: "Школьная пропись с живым ритмом штрихов.",
+  },
+  {
+    id: "renessa",
+    name: "Ренесса",
+    tags: ["антиква", "текст", "кириллица"],
+    tone: "articles",
+    styles: ["Regular", "Italic", "Bold"],
+    sample: "История буквы",
+    description: "Ренессансная антиква для длинного текста.",
+    axes: ["opsz"],
+  },
+  {
+    id: "pixel",
+    name: "Пиксель",
+    tags: ["bitmap", "дисплей", "ретро"],
+    tone: "product",
+    styles: ["Regular", "Bold"],
+    sample: "8×8 GRID",
+    description: "Пиксельная гарнитура для интерфейсов и афиш.",
+  },
+  {
+    id: "applikatsiya",
+    name: "Аппликация",
+    tags: ["дисплей", "декор", "кириллица"],
+    tone: "video",
+    styles: ["Regular"],
+    sample: "Слой на слой",
+    description: "Накладные формы, будто вырезанные из бумаги.",
+  },
+  {
+    id: "stolb",
+    name: "Столб",
+    tags: ["узкий", "заголовки", "кириллица"],
+    tone: "articles",
+    styles: ["Regular", "Bold"],
+    sample: "Вертикаль",
+    description: "Узкий гротеск для плотных заголовков.",
+    axes: ["wdth", "wght"],
+  },
+  {
+    id: "nit",
+    name: "Нить",
+    tags: ["тонкий", "дисплей", "кириллица"],
+    tone: "video",
+    styles: ["Thin", "Light", "Regular"],
+    sample: "Тонкая линия",
+    description: "Волосяной дисплейный гротеск.",
+  },
+  {
+    id: "tyaga",
+    name: "Тяга",
+    tags: ["широкий", "гротеск", "кириллица"],
+    tone: "product",
+    styles: ["Regular", "Bold"],
+    sample: "Широкий шаг",
+    description: "Широкая насыщенная гарнитура с сильной посадкой.",
+    axes: ["wdth"],
+  },
+  {
+    id: "cortes",
+    name: "Кортес",
+    tags: ["антиква", "дисплей", "кириллица"],
+    tone: "articles",
+    styles: ["Regular", "Italic"],
+    sample: "Классика",
+    description: "Контрастная дисплейная антиква.",
+  },
+  {
+    id: "lenta",
+    name: "Лента",
+    tags: ["скрипт", "дисплей"],
+    tone: "video",
+    styles: ["Regular"],
+    sample: "Плавный жест",
+    description: "Связный скрипт для коротких акцентов.",
+  },
+  {
+    id: "osnova",
+    name: "Основа",
+    tags: ["текст", "sans", "нейтральный"],
+    tone: "articles",
+    styles: ["Light", "Regular", "Medium", "Bold"],
+    sample: "Читаемый текст",
+    description: "Нейтральный текстовый sans для интерфейсов.",
+    axes: ["wght", "opsz"],
+  },
+  {
+    id: "rebro",
+    name: "Ребро",
+    tags: ["slab", "заголовки"],
+    tone: "product",
+    styles: ["Regular", "Bold"],
+    sample: "Твёрдый край",
+    description: "Плитный гротеск с жёсткими засечками.",
+  },
+  {
+    id: "iskra",
+    name: "Искра",
+    tags: ["дисплей", "острый"],
+    tone: "video",
+    styles: ["Regular", "Bold"],
+    sample: "Острый угол",
+    description: "Остроконечный дисплейный гротеск.",
+  },
+  {
+    id: "marshrut",
+    name: "Маршрут",
+    tags: ["навигация", "sans"],
+    tone: "articles",
+    styles: ["Regular", "Medium"],
+    sample: "A → Б",
+    description: "Указательный sans с ясными цифрами.",
+  },
+  {
+    id: "plavnik",
+    name: "Плавник",
+    tags: ["рукописный", "мягкий"],
+    tone: "product",
+    styles: ["Regular"],
+    sample: "Мягкий контур",
+    description: "Мягкий рукописный с плавными соединениями.",
+  },
+  {
+    id: "karta",
+    name: "Карта",
+    tags: ["моноширинный", "код"],
+    tone: "articles",
+    styles: ["Regular", "Bold"],
+    sample: "0123456789",
+    description: "Моноширинная гарнитура для таблиц и кода.",
+  },
+  {
+    id: "vetka",
+    name: "Ветка",
+    tags: ["антиква", "текст"],
+    tone: "video",
+    styles: ["Regular", "Italic", "Semibold"],
+    sample: "Длинный абзац",
+    description: "Текстовая антиква с мягкими засечками.",
+    axes: ["opsz"],
+  },
+  {
+    id: "signal",
+    name: "Сигнал",
+    tags: ["узкий", "дисплей", "гротеск"],
+    tone: "product",
+    styles: ["Regular", "Black"],
+    sample: "ВНИМАНИЕ",
+    description: "Сигнальный condensed для афиш и баннеров.",
+    axes: ["wght"],
+  },
+];
+
+export const ALL_TAGS = Array.from(
+  new Set(FONT_CATALOG.flatMap((f) => f.tags)),
+).sort();
+
+export const SAMPLE_TEXTS = [
+  "Съешь ещё этих мягких французских булок, да выпей же чаю.",
+  "The quick brown fox jumps over the lazy dog.",
+  "Аа Бб Вв Гг Дд Ее Ёё Жж Зз Ии Йй Кк Лл Мм Нн Оо",
+  "0123456789 «» — … !?",
+];
+
+export const GLYPH_SET =
+  "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?;:—«»()[]{}";
+
+export const KERNING_PAIRS = [
+  { pair: "АV", value: -40 },
+  { pair: "То", value: -28 },
+  { pair: "Wa", value: -36 },
+  { pair: "ГА", value: -22 },
+  { pair: "LT", value: -18 },
+  { pair: "Ул", value: -24 },
+  { pair: "РА", value: -30 },
+  { pair: "Yo", value: -20 },
+];
+
+export const LANGUAGES_SAMPLE = [
+  "Русский",
+  "English",
+  "Deutsch",
+  "Français",
+  "Español",
+  "Italiano",
+  "Português",
+  "Polski",
+  "Čeština",
+  "Українська",
+  "Беларуская",
+  "Қазақша",
+  "Türkçe",
+  "Suomi",
+  "Svenska",
+  "Norsk",
+  "Dansk",
+  "Nederlands",
+  "Română",
+  "Magyar",
+  "Ελληνικά",
+  "Latviešu",
+  "Lietuvių",
+  "Eesti",
+  "Hrvatski",
+  "Српски",
+  "Български",
+  "Slovenčina",
+  "Slovenščina",
+  "Íslenska",
+  "Català",
+  "Galego",
+  "Euskara",
+  "Gaeilge",
+  "Cymraeg",
+  "Maltese",
+];
