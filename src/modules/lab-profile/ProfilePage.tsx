@@ -4,7 +4,7 @@ import { Download, Pin, Trash2, Upload } from "lucide-react";
 import { useAppState } from "../../state/AppState";
 import { FONT_CATALOG } from "../../data/fonts";
 import { loadJson, saveJson } from "../../lib/storage";
-import { PageHeader, MockTag } from "../../components/ui";
+import { PageHeader } from "../../components/ui";
 import "./lab-profile.css";
 
 type CreatedFont = {
@@ -193,12 +193,11 @@ export function ProfilePage() {
     <div className="lp-stack">
       <PageHeader
         title="Профиль и проекты"
-        description="Созданные шрифты, черновики (до 30), подборки, данные автора и JSON-резерв. Без облака и аккаунта."
-        actions={<MockTag>Без облака</MockTag>}
+        description="Черновики, подборки и данные автора локально в браузере — без облака."
       />
 
       <div className="lp-profile-grid">
-        <aside className="ds-panel lp-identity">
+        <aside className="ds-panel lp-identity lp-identity-calm">
           <div className="lp-row">
             <div className="lp-avatar" aria-hidden>
               {initials}
@@ -258,7 +257,7 @@ export function ProfilePage() {
           <div className="lp-row">
             <button
               type="button"
-              className="ds-secondary ds-focus"
+              className="ds-primary ds-focus"
               disabled={drafts.length >= 30}
               onClick={() => saveDraft()}
               title={drafts.length >= 30 ? "Лимит 30 черновиков" : undefined}
@@ -267,8 +266,8 @@ export function ProfilePage() {
             </button>
             <button
               type="button"
-              className="ds-outline ds-focus"
-              onClick={() => navigate("/editor")}
+              className="ds-quiet ds-focus"
+              onClick={() => navigate("/lab/work/editor")}
             >
               В редактор
             </button>
@@ -289,7 +288,7 @@ export function ProfilePage() {
         </aside>
 
         <div className="lp-stack">
-          <div className="ds-segment" role="tablist" aria-label="Разделы профиля">
+          <div className="lp-hub-tabs" role="tablist" aria-label="Разделы профиля">
             {(
               [
                 ["fonts", "Созданные"],
@@ -302,6 +301,7 @@ export function ProfilePage() {
                 key={id}
                 type="button"
                 role="tab"
+                className={`ds-focus${tab === id ? " active" : ""}`}
                 aria-selected={tab === id}
                 onClick={() => setTab(id)}
               >

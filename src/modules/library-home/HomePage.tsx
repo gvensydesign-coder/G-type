@@ -38,7 +38,7 @@ export function HomePage() {
 
   const openInEditor = (id: string) => {
     openFamily(id);
-    navigate("/editor");
+    navigate("/lab/work/editor");
   };
 
   return (
@@ -107,7 +107,7 @@ export function HomePage() {
             className="lh-quick-card ds-focus"
             onClick={() => {
               if (history[0]) openInEditor(history[0]);
-              else navigate("/editor");
+              else navigate("/lab/work/editor");
             }}
           >
             <span className="lh-icon" aria-hidden>

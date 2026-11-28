@@ -8,7 +8,7 @@ import {
   type FontFamily,
 } from "../../data/fonts";
 import { useAppState } from "../../state/AppState";
-import { MockTag, PageHeader } from "../../components/ui";
+import { PageHeader } from "../../components/ui";
 import { FontCard } from "./FontCard";
 import { PreviewDrawer } from "./PreviewDrawer";
 import "./library-home.css";
@@ -290,8 +290,8 @@ export function LibraryPage() {
                 ? "Шрифты, которые вы открывали в редакторе. История хранится в браузере."
                 : "Именованная группа библиотечных и своих шрифтов."
           }
-          actions={<MockTag>Движок TTF</MockTag>}
         />
+        <p className="lh-engine-meta">Движок TTF — макет</p>
 
         <div className="lh-toolbar">
           <label className="lh-search">

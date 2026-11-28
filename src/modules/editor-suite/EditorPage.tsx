@@ -413,7 +413,7 @@ export function EditorPage() {
                   </button>
                 ))}
               </div>
-              <MockTag>Подстановки OpenType</MockTag>
+              <p className="es-hint">OpenType-подстановки — макет.</p>
             </div>
           )}
 
@@ -422,7 +422,7 @@ export function EditorPage() {
               <p className="es-group-label">Искажение</p>
               <p className="es-hint">
                 В продукте эффект входит в экспорт. Здесь — только экранный
-                фильтр.
+                фильтр (макет).
               </p>
               <SliderRow
                 label="Сила"
@@ -439,7 +439,6 @@ export function EditorPage() {
                   Только знак
                 </button>
               </div>
-              <MockTag>Контурный эффект</MockTag>
             </div>
           )}
 
@@ -502,6 +501,7 @@ export function EditorPage() {
                 Форматы TTF / OTF / WOFF2 / ZIP — в v96. Здесь кнопки-аффордансы
                 без сборки бинарника.
               </p>
+              <p className="es-hint">Экспорт форматов — макет, файлы не создаются.</p>
               <div className="es-export-grid">
                 {["TTF", "OTF", "WOFF2", "WOFF", "ZIP семейства", "PNG-образец"].map(
                   (fmt) => (
@@ -514,7 +514,6 @@ export function EditorPage() {
                     >
                       <Download size={16} strokeWidth={1.65} />
                       {fmt}
-                      <MockTag>Макет</MockTag>
                     </button>
                   ),
                 )}

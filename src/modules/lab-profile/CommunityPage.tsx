@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { loadJson, saveJson } from "../../lib/storage";
 import { FONT_CATALOG } from "../../data/fonts";
-import { PageHeader, MockTag } from "../../components/ui";
+import { PageHeader } from "../../components/ui";
 import { LESSONS } from "./lessons";
 import {
   CHALLENGES,
@@ -100,10 +100,11 @@ export function CommunityPage() {
         description="Уроки и челленджи локально в браузере — без серверного приёма."
       />
 
-      <div className="ds-segment" role="tablist" aria-label="Разделы сообщества">
+      <div className="lp-hub-tabs" role="tablist" aria-label="Разделы сообщества">
         <button
           type="button"
           role="tab"
+          className={`ds-focus${state.tab === "lessons" ? " active" : ""}`}
           aria-selected={state.tab === "lessons"}
           onClick={() => setState((s) => ({ ...s, tab: "lessons" }))}
         >
@@ -112,6 +113,7 @@ export function CommunityPage() {
         <button
           type="button"
           role="tab"
+          className={`ds-focus${state.tab === "challenges" ? " active" : ""}`}
           aria-selected={state.tab === "challenges"}
           onClick={() => setState((s) => ({ ...s, tab: "challenges" }))}
         >
@@ -174,7 +176,6 @@ export function CommunityPage() {
               </div>
               <div className="lp-interactive-sample">Aa Бб · {lesson.topics[0]}</div>
               <div className="lp-badge-row" style={{ marginTop: 12 }}>
-                <MockTag>Контур глифа</MockTag>
                 <Link className="ds-outline ds-focus" to={lesson.toolLink.to}>
                   {lesson.toolLink.label}
                 </Link>
@@ -372,7 +373,6 @@ function ChallengeDetail({
         <Link className="ds-secondary ds-focus" to="/profile">
           Мои работы (локально)
         </Link>
-        <MockTag>Нет серверного приёма</MockTag>
       </div>
     </section>
   );

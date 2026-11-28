@@ -17,53 +17,49 @@
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .lab-work-draft {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 6px;
   min-height: var(--control-height);
-  padding: 0 var(--space-3);
+  padding: 0 10px;
   border-radius: var(--radius-pill);
+}
+
+.lab-work-draft-label {
+  font: var(--type-meta);
 }
 
 .lab-work-intro {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 6px;
   font: var(--type-meta);
   color: var(--muted);
 }
 
-.lab-work-back {
+.lab-work-crumb {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-height);
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
+  gap: 6px;
   color: var(--secondary);
-  background: rgb(var(--glass-tint) / var(--glass-alpha));
-  backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid rgb(255 255 255 / 0.8);
-  box-shadow: var(--shadow-control);
-  transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
+  transition: color var(--fast) var(--ease);
 }
 
-.lab-work-back:hover {
+.lab-work-crumb:hover {
   color: var(--ink);
-  background: var(--paper);
 }
 
 .lab-work-sep {
-  opacity: 0.45;
+  opacity: 0.4;
 }
 
 .lab-work-family {
   color: var(--ink);
-  font: var(--type-action);
+  font: var(--type-meta);
 }
 
 .lab-work-tabs {
@@ -71,7 +67,7 @@
   display: inline-flex;
   flex-wrap: wrap;
   padding: 4px;
-  gap: 2px;
+  gap: 4px;
   background: rgb(var(--glass-tint) / var(--glass-alpha));
   backdrop-filter: blur(calc(var(--glass-blur) + 2px));
   -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 2px));
@@ -83,9 +79,11 @@
 .lab-work-tabs a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  min-width: 40px;
   min-height: var(--control-height);
-  padding: 0 12px;
+  padding: 0 10px;
   border-radius: var(--radius-pill);
   color: var(--secondary);
   font: var(--type-action);
@@ -93,8 +91,14 @@
     box-shadow var(--fast) var(--ease);
 }
 
+.lab-work-tabs-icons a {
+  width: 40px;
+  padding: 0;
+}
+
 .lab-work-tabs a:hover {
   color: var(--ink);
+  background: rgb(255 255 255 / 0.45);
 }
 
 .lab-work-tabs a.active,
@@ -110,8 +114,7 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .lab-work-tabs,
-  .lab-work-back {
+  .lab-work-tabs {
     background: var(--well);
     backdrop-filter: none;
   }

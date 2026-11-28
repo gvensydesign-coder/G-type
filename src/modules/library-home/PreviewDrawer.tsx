@@ -1,8 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { X } from "lucide-react";
 import type { FontFamily } from "../../data/fonts";
-import { RealTag, MockTag } from "../../components/ui";
-
 type Props = {
   font: FontFamily | null;
   favorited: boolean;
@@ -51,7 +49,11 @@ export function PreviewDrawer({
       >
         <header className="lh-drawer-head">
           <div>
-            <p className="lh-drawer-kicker">{font.year} · {font.tags.join(" · ")}</p>
+            <p className="lh-drawer-kicker">
+              {font.year}
+              {font.tags.length ? ` · ${font.tags.slice(0, 2).join(", ")}` : ""}
+              {" · предпросмотр (макет)"}
+            </p>
             <h2 id={titleId} className="lh-drawer-title">
               {font.name}
             </h2>
@@ -66,11 +68,6 @@ export function PreviewDrawer({
             <X size={18} strokeWidth={1.75} />
           </button>
         </header>
-
-        <div className="lh-drawer-badges">
-          <RealTag>Предпросмотр</RealTag>
-          <MockTag>Контуры движка</MockTag>
-        </div>
 
         <p className="lh-drawer-desc">{font.description}</p>
 

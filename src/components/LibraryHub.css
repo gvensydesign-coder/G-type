@@ -21,14 +21,14 @@
 .lib-hub-desc {
   margin: 4px 0 0;
   color: var(--muted);
-  font: var(--type-body);
+  font: var(--type-meta);
   max-width: 42ch;
 }
 
 .lib-hub-tabs {
   --glass-alpha: 0.74;
   display: inline-flex;
-  padding: 4px;
+  padding: 3px;
   gap: 2px;
   background: rgb(var(--glass-tint) / var(--glass-alpha));
   backdrop-filter: blur(calc(var(--glass-blur) + 2px));
@@ -42,11 +42,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: var(--control-height);
-  padding: 0 14px;
+  min-height: 36px;
+  padding: 0 12px;
   border-radius: var(--radius-pill);
   color: var(--secondary);
-  font: var(--type-action);
+  font: var(--type-meta);
   transition: background var(--fast) var(--ease), color var(--fast) var(--ease),
     box-shadow var(--fast) var(--ease);
 }
@@ -60,6 +60,20 @@
   background: var(--paper);
   color: var(--ink);
   box-shadow: var(--shadow-control);
+  font: var(--type-action);
+}
+
+.lib-hub-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--well);
+  color: var(--secondary);
+  font: var(--type-meta);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 @media (prefers-reduced-transparency: reduce) {

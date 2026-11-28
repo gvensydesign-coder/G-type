@@ -367,6 +367,12 @@
   min-width: 0;
 }
 
+.lh-engine-meta {
+  margin: calc(var(--space-2) * -1) 0 0;
+  font: var(--type-meta);
+  color: var(--muted);
+}
+
 .lh-toolbar {
   display: grid;
   grid-template-columns: 1fr auto;

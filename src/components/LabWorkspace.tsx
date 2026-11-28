@@ -30,8 +30,8 @@ export function LabWorkspace() {
     <div className="lab-work">
       <div className="lab-work-bar">
         <div className="lab-work-intro">
-          <Link to="/lab" className="lab-work-back ds-focus">
-            <Beaker size={16} strokeWidth={1.65} aria-hidden />
+          <Link to="/lab" className="lab-work-crumb ds-focus">
+            <Beaker size={14} strokeWidth={1.65} aria-hidden />
             Сценарии
           </Link>
           <span className="lab-work-sep" aria-hidden>
@@ -40,7 +40,7 @@ export function LabWorkspace() {
           <span className="lab-work-family">{family.name}</span>
         </div>
         <div className="lab-work-actions">
-          <nav className="lab-work-tabs" aria-label="Инструменты шрифта">
+          <nav className="lab-work-tabs lab-work-tabs-icons" aria-label="Инструменты шрифта">
             {TOOLS.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
@@ -49,9 +49,9 @@ export function LabWorkspace() {
                   `ds-focus${isActive ? " active" : ""}`
                 }
                 aria-label={label}
+                title={label}
               >
-                <Icon size={14} strokeWidth={1.65} aria-hidden />
-                {label}
+                <Icon size={16} strokeWidth={1.65} aria-hidden />
               </NavLink>
             ))}
           </nav>
@@ -60,9 +60,10 @@ export function LabWorkspace() {
               type="button"
               className="lab-work-draft ds-quiet ds-focus"
               onClick={() => saveDraft(`${family.name} — правка`)}
+              title="Сохранить черновик"
             >
               <Save size={16} strokeWidth={1.65} />
-              Черновик
+              <span className="lab-work-draft-label">Черновик</span>
             </button>
           )}
         </div>

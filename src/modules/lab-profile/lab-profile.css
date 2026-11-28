@@ -5,6 +5,61 @@
   max-width: 1100px;
 }
 
+.lp-hub-tabs {
+  --glass-alpha: 0.74;
+  display: inline-flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  padding: 3px;
+  gap: 2px;
+  background: rgb(var(--glass-tint) / var(--glass-alpha));
+  backdrop-filter: blur(calc(var(--glass-blur) + 2px));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 2px));
+  border: 1px solid rgb(255 255 255 / 0.8);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+}
+
+.lp-hub-tabs button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--secondary);
+  font: var(--type-meta);
+  cursor: pointer;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
+}
+
+.lp-hub-tabs button:hover {
+  color: var(--ink);
+}
+
+.lp-hub-tabs button.active,
+.lp-hub-tabs button[aria-selected="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-control);
+  font: var(--type-action);
+}
+
+.lp-identity-calm {
+  padding: var(--space-5);
+  border-radius: var(--radius-popover);
+  border-color: rgb(255 255 255 / 0.85);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lp-hub-tabs {
+    background: var(--well);
+    backdrop-filter: none;
+  }
+}
+
 .lp-row {
   display: flex;
   flex-wrap: wrap;

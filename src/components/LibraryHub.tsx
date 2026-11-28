@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { Heart, Library } from "lucide-react";
 import { useAppState } from "../state/AppState";
 import "./LibraryHub.css";
@@ -6,6 +6,8 @@ import "./LibraryHub.css";
 /** Библиотека hub: catalog + nested favorites (not in primary rail). */
 export function LibraryHub() {
   const { favorites } = useAppState();
+  const location = useLocation();
+  const onFavorites = location.pathname.includes("/favorites");
 
   return (
     <div className="lib-hub">
@@ -13,7 +15,9 @@ export function LibraryHub() {
         <div>
           <h1 className="lib-hub-title">Библиотека</h1>
           <p className="lib-hub-desc">
-            19 гарнитур, поиск, подборки и избранное.
+            {onFavorites
+              ? "Сохранённые гарнитуры в этом браузере."
+              : "19 гарнитур — поиск, подборки и избранное."}
           </p>
         </div>
         <nav className="lib-hub-tabs" aria-label="Разделы библиотеки">
@@ -31,7 +35,9 @@ export function LibraryHub() {
           >
             <Heart size={14} strokeWidth={1.65} aria-hidden />
             Избранное
-            {favorites.length > 0 ? ` · ${favorites.length}` : ""}
+            {favorites.length > 0 ? (
+              <span className="lib-hub-count">{favorites.length}</span>
+            ) : null}
           </NavLink>
         </nav>
       </header>

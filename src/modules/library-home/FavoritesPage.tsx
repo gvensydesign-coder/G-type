@@ -2,7 +2,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { Heart } from "lucide-react";
 import { FONT_CATALOG } from "../../data/fonts";
 import { useAppState } from "../../state/AppState";
-import { PageHeader } from "../../components/ui";
 import { FontCard } from "./FontCard";
 import { PreviewDrawer } from "./PreviewDrawer";
 import { useState } from "react";
@@ -20,31 +19,24 @@ export function FavoritesPage() {
 
   const openInEditor = (id: string) => {
     openFamily(id);
-    navigate("/editor");
+    navigate("/lab/work/editor");
   };
 
   return (
     <div className="lh-favorites">
-      <PageHeader
-        title="Избранное"
-        description="Сохранённые гарнитуры. Список переживает перезагрузку браузера."
-      />
-
       {list.length === 0 ? (
         <div className="lh-empty ds-panel lh-empty-wide">
           <Heart size={24} strokeWidth={1.65} aria-hidden />
           <h3 className="lh-empty-title">Пока пусто</h3>
           <p>
-            Добавьте шрифт из библиотеки — сердце на карточке или действие в
-            предпросмотре. Отсюда можно сразу открыть редактор или убрать из
-            избранного.
+            Добавьте шрифт из каталога — сердце на карточке или в предпросмотре.
           </p>
           <div className="lh-empty-actions">
             <Link to="/library" className="ds-primary ds-focus">
-              Открыть библиотеку
+              Открыть каталог
             </Link>
-            <Link to="/lab" className="ds-outline ds-focus">
-              Создать свой шрифт
+            <Link to="/lab" className="ds-quiet ds-focus">
+              Создать свой
             </Link>
           </div>
         </div>
