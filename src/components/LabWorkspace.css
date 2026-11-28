@@ -23,9 +23,9 @@
 .lab-work-draft {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   min-height: var(--control-height);
-  padding: 0 10px;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
 }
 
@@ -36,7 +36,7 @@
 .lab-work-intro {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   font: var(--type-meta);
   color: var(--muted);
 }
@@ -44,7 +44,7 @@
 .lab-work-crumb {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   color: var(--secondary);
   transition: color var(--fast) var(--ease);
 }
@@ -66,8 +66,8 @@
   --glass-alpha: 0.74;
   display: inline-flex;
   flex-wrap: wrap;
-  padding: 4px;
-  gap: 4px;
+  padding: var(--space-1);
+  gap: var(--space-1);
   background: rgb(var(--glass-tint) / var(--glass-alpha));
   backdrop-filter: blur(calc(var(--glass-blur) + 2px));
   -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 2px));
@@ -80,10 +80,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-width: 40px;
+  gap: var(--space-2);
+  min-width: var(--control-height);
   min-height: var(--control-height);
-  padding: 0 10px;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
   color: var(--secondary);
   font: var(--type-action);
@@ -92,7 +92,7 @@
 }
 
 .lab-work-tabs-icons a {
-  width: 40px;
+  width: var(--control-height);
   padding: 0;
 }
 
