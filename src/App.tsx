@@ -3,6 +3,7 @@ import { Shell } from "./components/Shell";
 import { AppStateProvider } from "./state/AppState";
 import Home from "./pages/Home";
 import Library from "./pages/Library";
+import Favorites from "./pages/Favorites";
 import Editor from "./pages/Editor";
 import Check from "./pages/Check";
 import Kerning from "./pages/Kerning";
@@ -20,6 +21,7 @@ export default function App() {
           <Route element={<Shell />}>
             <Route index element={<Home />} />
             <Route path="library" element={<Library />} />
+            <Route path="favorites" element={<Favorites />} />
             <Route path="editor" element={<Editor />} />
             <Route path="check" element={<Check />} />
             <Route path="kerning" element={<Kerning />} />

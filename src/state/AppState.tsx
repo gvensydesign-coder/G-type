@@ -48,8 +48,8 @@ const INITIAL: AppPersisted = {
   history: [],
   drafts: [],
   collections: [
-    { id: "col-display", name: "Дисплейные", fontIds: ["volt", "pixel", "signal"] },
-    { id: "col-text", name: "Текстовые", fontIds: ["osnova", "renessa", "vetka"] },
+    { id: "col-display", name: "Дисплейные", fontIds: ["volt", "pixel", "ryvok"] },
+    { id: "col-text", name: "Текстовые", fontIds: ["kodeks", "renessa", "liniya"] },
   ],
   compareIds: ["volt", "kvadra"],
   profileName: "Дизайнер",

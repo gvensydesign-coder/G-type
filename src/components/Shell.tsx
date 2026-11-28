@@ -4,6 +4,7 @@ import {
   BookOpen,
   CheckSquare,
   Columns2,
+  Heart,
   Home,
   Library,
   MoveHorizontal,
@@ -23,6 +24,7 @@ const NAV: {
 }[] = [
   { to: "/", label: "Главная", icon: Home, end: true },
   { to: "/library", label: "Библиотека", icon: Library },
+  { to: "/favorites", label: "Избранное", icon: Heart },
   { to: "/editor", label: "Редактор", icon: PenTool },
   { to: "/check", label: "Проверка", icon: CheckSquare },
   { to: "/kerning", label: "Кернинг", icon: MoveHorizontal },

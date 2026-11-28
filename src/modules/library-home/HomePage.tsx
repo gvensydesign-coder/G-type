@@ -1,5 +1,12 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Beaker, Library, PenTool, Sparkles } from "lucide-react";
+import {
+  Beaker,
+  BookOpen,
+  Heart,
+  Library,
+  PenTool,
+  Sparkles,
+} from "lucide-react";
 import { FONT_CATALOG } from "../../data/fonts";
 import { useAppState } from "../../state/AppState";
 import { RealTag } from "../../components/ui";
@@ -7,7 +14,7 @@ import "./library-home.css";
 
 function BrandStar() {
   return (
-    <svg width="36" height="36" viewBox="0 0 28 28" aria-hidden>
+    <svg width="40" height="40" viewBox="0 0 28 28" aria-hidden>
       <path
         d="M14 3.2 16.8 10.2 24.2 11.1 18.7 16.2 20.3 23.5 14 19.8 7.7 23.5 9.3 16.2 3.8 11.1 11.2 10.2Z"
         fill="currentColor"
@@ -22,13 +29,13 @@ export function HomePage() {
 
   const recent = history
     .map((id) => FONT_CATALOG.find((f) => f.id === id))
-    .filter(Boolean)
+    .filter((f): f is NonNullable<typeof f> => Boolean(f))
     .slice(0, 6);
 
   const favFonts = favorites
     .map((id) => FONT_CATALOG.find((f) => f.id === id))
-    .filter(Boolean)
-    .slice(0, 8);
+    .filter((f): f is NonNullable<typeof f> => Boolean(f))
+    .slice(0, 6);
 
   const openInEditor = (id: string) => {
     openFamily(id);
@@ -38,38 +45,44 @@ export function HomePage() {
   return (
     <div className="lh-home">
       <section className="lh-hero" aria-labelledby="lh-brand">
+        <div className="lh-hero-atmosphere" aria-hidden />
         <h2 id="lh-brand" className="lh-brand">
           <BrandStar />
           G-type
         </h2>
         <p className="lh-hero-lead">
-          Браузерная платформа для создания и правки шрифтов — от готовой
-          гарнитуры до своего набора знаков.
+          Выберите гарнитуру, продолжите черновик или создайте свой шрифт — от
+          поиска до скачивания файла в одном рабочем пространстве.
         </p>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <RealTag>Навигация · избранное</RealTag>
+        <div className="lh-hero-tags">
+          <RealTag>Навигация</RealTag>
+          <RealTag>Избранное · localStorage</RealTag>
         </div>
         <div className="lh-hero-actions">
           <Link to="/library" className="ds-primary ds-focus">
             <Library size={16} strokeWidth={1.75} aria-hidden />
-            Открыть библиотеку
+            Найти шрифт
           </Link>
           <Link to="/lab" className="ds-secondary ds-focus">
             <Beaker size={16} strokeWidth={1.75} aria-hidden />
-            Создать свой шрифт
+            Создать свой
           </Link>
-          <Link to="/editor" className="ds-outline ds-focus">
-            <PenTool size={16} strokeWidth={1.75} aria-hidden />
-            Редактор
+          <Link to="/favorites" className="ds-outline ds-focus">
+            <Heart size={16} strokeWidth={1.75} aria-hidden />
+            Избранное
+            {favorites.length > 0 ? ` (${favorites.length})` : ""}
           </Link>
         </div>
       </section>
 
-      <section className="lh-section" aria-labelledby="lh-scenarios">
+      <section className="lh-section" aria-labelledby="lh-paths">
         <div className="lh-section-head">
-          <h3 id="lh-scenarios" className="lh-section-title">
-            С чего начать
+          <h3 id="lh-paths" className="lh-section-title">
+            Куда дальше
           </h3>
+          <p className="lh-section-desc">
+            Четыре входа в рабочие сценарии сервиса.
+          </p>
         </div>
         <div className="lh-quick-grid">
           <button
@@ -78,10 +91,10 @@ export function HomePage() {
             onClick={() => navigate("/library")}
           >
             <span className="lh-icon" aria-hidden>
-              <Library size={18} strokeWidth={1.65} />
+              <Library size={20} strokeWidth={1.65} />
             </span>
-            <h3>Библиотека</h3>
-            <p>19 гарнитур: поиск, теги, избранное и подборки.</p>
+            <strong>Библиотека</strong>
+            <span>{FONT_CATALOG.length} гарнитур: поиск, теги, языки, предпросмотр.</span>
           </button>
           <button
             type="button"
@@ -89,121 +102,121 @@ export function HomePage() {
             onClick={() => navigate("/lab")}
           >
             <span className="lh-icon" aria-hidden>
-              <Beaker size={18} strokeWidth={1.65} />
+              <Beaker size={20} strokeWidth={1.65} />
             </span>
-            <h3>Лаборатория</h3>
-            <p>Четыре сценария: шаги, свои знаки, рисунок, с листа.</p>
+            <strong>Лаборатория</strong>
+            <span>Четыре сценария создания собственного набора знаков.</span>
           </button>
           <button
             type="button"
             className="lh-quick-card ds-focus"
-            onClick={() => navigate("/editor")}
+            onClick={() => {
+              if (history[0]) openInEditor(history[0]);
+              else navigate("/editor");
+            }}
           >
             <span className="lh-icon" aria-hidden>
-              <PenTool size={18} strokeWidth={1.65} />
+              <PenTool size={20} strokeWidth={1.65} />
             </span>
-            <h3>Редактор</h3>
-            <p>Параметры, знаки, образец текста и инспектор.</p>
+            <strong>Продолжить работу</strong>
+            <span>
+              {drafts.length
+                ? `${drafts.length} черновик(ов) · редактор и проверка`
+                : "Открыть редактор активной гарнитуры"}
+            </span>
           </button>
           <button
             type="button"
             className="lh-quick-card ds-focus"
-            onClick={() => navigate("/tester")}
+            onClick={() => navigate("/community")}
           >
             <span className="lh-icon" aria-hidden>
-              <Sparkles size={18} strokeWidth={1.65} />
+              <BookOpen size={20} strokeWidth={1.65} />
             </span>
-            <h3>Тестер</h3>
-            <p>Проверьте гарнитуру на разных текстах и размерах.</p>
+            <strong>Изучить сервис</strong>
+            <span>Уроки, челленджи и переход к инструментам.</span>
           </button>
         </div>
       </section>
 
-      {favFonts.length > 0 && (
-        <section className="lh-section" aria-labelledby="lh-favs">
-          <div className="lh-section-head">
-            <h3 id="lh-favs" className="lh-section-title">
-              Избранное
-            </h3>
-            <Link to="/library?tab=favorites" className="lh-section-meta ds-focus">
-              Все избранные
+      <section className="lh-section" aria-labelledby="lh-resume">
+        <div className="lh-section-head">
+          <h3 id="lh-resume" className="lh-section-title">
+            Недавно и избранное
+          </h3>
+          <Link to="/favorites" className="ds-quiet ds-focus">
+            Все избранные
+          </Link>
+        </div>
+
+        {!recent.length && !favFonts.length ? (
+          <div className="lh-empty ds-panel">
+            <Sparkles size={20} strokeWidth={1.65} aria-hidden />
+            <p>
+              Пока нет истории и избранного. Откройте библиотеку или добавьте
+              гарнитуру в избранное.
+            </p>
+            <Link to="/library" className="ds-secondary ds-focus">
+              Перейти в библиотеку
             </Link>
           </div>
-          <div className="lh-chip-row">
-            {favFonts.map((f) =>
-              f ? (
-                <button
-                  key={f.id}
-                  type="button"
-                  className="lh-chip is-fav ds-focus"
-                  onClick={() => openInEditor(f.id)}
-                >
-                  {f.name}
-                </button>
-              ) : null,
-            )}
+        ) : (
+          <div className="lh-strip">
+            {recent.slice(0, 3).map((f) => (
+              <button
+                key={`h-${f.id}`}
+                type="button"
+                className="lh-strip-card ds-focus"
+                onClick={() => openInEditor(f.id)}
+              >
+                <span className="lh-strip-label">Недавно</span>
+                <strong>{f.name}</strong>
+                <span>{f.sample}</span>
+              </button>
+            ))}
+            {favFonts.slice(0, 3).map((f) => (
+              <button
+                key={`f-${f.id}`}
+                type="button"
+                className="lh-strip-card ds-focus"
+                onClick={() => openInEditor(f.id)}
+              >
+                <span className="lh-strip-label">Избранное</span>
+                <strong>{f.name}</strong>
+                <span>{f.sample}</span>
+              </button>
+            ))}
           </div>
-        </section>
-      )}
-
-      {recent.length > 0 && (
-        <section className="lh-section" aria-labelledby="lh-recent">
-          <div className="lh-section-head">
-            <h3 id="lh-recent" className="lh-section-title">
-              Недавние
-            </h3>
-            <span className="lh-section-meta">История в браузере</span>
-          </div>
-          <div className="lh-chip-row">
-            {recent.map((f) =>
-              f ? (
-                <button
-                  key={f.id}
-                  type="button"
-                  className="lh-chip ds-focus"
-                  onClick={() => openInEditor(f.id)}
-                >
-                  {f.name}
-                </button>
-              ) : null,
-            )}
-          </div>
-        </section>
-      )}
+        )}
+      </section>
 
       <section className="lh-section" aria-labelledby="lh-cols">
         <div className="lh-section-head">
           <h3 id="lh-cols" className="lh-section-title">
             Подборки и черновики
           </h3>
-          <span className="lh-section-meta">
+          <span className="lh-muted">
             {collections.length} подборок · {drafts.length} черновиков
           </span>
         </div>
-        <div className="lh-quick-grid">
-          {collections.map((col) => (
-            <button
-              key={col.id}
-              type="button"
-              className="lh-quick-card ds-focus"
-              onClick={() => navigate(`/library?tab=collections&col=${col.id}`)}
+        <div className="lh-col-grid">
+          {collections.map((c) => (
+            <Link
+              key={c.id}
+              to={`/library?tab=collections&col=${c.id}`}
+              className="lh-col-card ds-focus"
             >
-              <h3>{col.name}</h3>
-              <p>{col.fontIds.length} гарнитур</p>
-            </button>
+              <strong>{c.name}</strong>
+              <span>
+                {c.fontIds.length}{" "}
+                {c.fontIds.length === 1 ? "гарнитура" : "гарнитуры"}
+              </span>
+            </Link>
           ))}
-          <button
-            type="button"
-            className="lh-quick-card ds-focus"
-            onClick={() => navigate("/profile")}
-          >
-            <h3>Профиль</h3>
-            <p>
-              {drafts.length
-                ? `Продолжить: ${drafts[0]?.name ?? "черновик"}`
-                : "Черновики и резервная копия"}
-            </p>
-          </button>
+          <Link to="/profile" className="lh-col-card ds-focus">
+            <strong>Профиль</strong>
+            <span>Черновики, закрепления и резервная копия</span>
+          </Link>
         </div>
       </section>
     </div>
