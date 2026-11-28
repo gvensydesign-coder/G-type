@@ -545,9 +545,9 @@
 .lp-lesson-btn.is-current,
 .lp-challenge-btn.is-current {
   background: var(--paper);
-  box-shadow: var(--shadow-control);
-  outline: 2px solid var(--ink);
-  outline-offset: 0;
+  box-shadow: var(--shadow-control), var(--keyline);
+  border-color: transparent;
+  outline: none;
 }
 
 .lp-lesson-btn strong,

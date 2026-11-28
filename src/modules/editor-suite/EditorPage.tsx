@@ -102,40 +102,18 @@ export function EditorPage() {
 
   return (
     <div className="es-layout es-layout-editor">
-      <header className="es-toolbar">
+      <header className="es-toolbar es-toolbar-slim">
         <div className="es-toolbar-identity">
-          <p className="es-kicker">Редактор</p>
-          <h2 className="es-title">{family.name}</h2>
-          <p className="es-sub">
-            Параметры, знаки, образец. Превью — CSS-макет, не контурный движок.
+          <p className="es-kicker">
+            Редактор · <strong>{family.name}</strong>
+            <span className="es-toolbar-style"> · {styleName}</span>
           </p>
         </div>
-
-        <div className="ds-segment" role="group" aria-label="Начертание">
-          {family.styles.map((s) => (
-            <button
-              key={s}
-              type="button"
-              aria-selected={styleName === s}
-              onClick={() => {
-                setStyleName(s);
-                if (/bold|black|semibold/i.test(s)) patch({ weight: 700 });
-                else if (/medium/i.test(s)) patch({ weight: 500 });
-                else if (/light|thin/i.test(s)) patch({ weight: 300 });
-                else patch({ weight: 400 });
-                if (/italic|oblique|наклон/i.test(s)) patch({ slant: 10 });
-              }}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-
         <div className="es-toolbar-meta">
-          <MockTag>Макет-движок</MockTag>
+          <MockTag>Макет</MockTag>
           <button
             type="button"
-            className="ds-secondary ds-focus"
+            className="ds-quiet ds-focus"
             onClick={() => saveDraft(`${family.name} — правка`)}
           >
             <Save size={16} strokeWidth={1.65} />
@@ -146,14 +124,7 @@ export function EditorPage() {
 
       <div className="es-canvas-col">
         <section className="es-panel" aria-label="Знак">
-          <div className="es-panel-head">
-            <h3 className="es-panel-title">Знак «{params.selectedGlyph}»</h3>
-            <div className="es-chip-row">
-              <span className="ds-badge-mock">Макет-контур</span>
-              <span className="ds-badge-real">{styleName}</span>
-            </div>
-          </div>
-          <div className="es-panel-body es-dotted">
+          <div className="es-panel-body es-dotted es-panel-body-stage">
             <div className="es-glyph-stage">
               {params.metrics && (
                 <div className="es-metrics" aria-hidden>
@@ -218,7 +189,7 @@ export function EditorPage() {
                 </button>
               </div>
               <div
-                className="es-float-dock"
+                className="es-float-dock es-float-dock-primary"
                 role="toolbar"
                 aria-label="Правка знака"
               >
@@ -226,25 +197,27 @@ export function EditorPage() {
                   <button
                     key={label}
                     type="button"
-                    className={`es-float-tool${i === 0 ? " is-on" : ""}`}
+                    className={`es-float-tool es-float-tool-labeled${i === 0 ? " is-on" : ""}`}
                     aria-label={label}
                     aria-pressed={i === 0}
                     disabled
                   >
-                    <span aria-hidden>{label.slice(0, 1)}</span>
-                    <span className="es-float-tip">
-                      {label} · макет-движок
+                    <span className="es-float-glyph" aria-hidden>
+                      {label.slice(0, 1)}
                     </span>
+                    <span className="es-float-label">{label}</span>
+                    <span className="es-float-tip">{label} · макет</span>
                   </button>
                 ))}
                 <span className="es-float-dock-sep" aria-hidden />
                 <button
                   type="button"
-                  className="es-float-tool"
+                  className="es-float-tool es-float-tool-labeled"
                   aria-label="Схожие знаки"
                   disabled
                 >
-                  <span aria-hidden>≈</span>
+                  <span className="es-float-glyph" aria-hidden>≈</span>
+                  <span className="es-float-label">Схожие</span>
                   <span className="es-float-tip">Схожие · макет</span>
                 </button>
               </div>
@@ -323,6 +296,28 @@ export function EditorPage() {
         <div className="es-inspector-scroll">
           {tab === "params" && (
             <>
+              <div>
+                <p className="es-group-label">Начертание</p>
+                <div className="ds-segment" role="group" aria-label="Начертание">
+                  {family.styles.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      aria-selected={styleName === s}
+                      onClick={() => {
+                        setStyleName(s);
+                        if (/bold|black|semibold/i.test(s)) patch({ weight: 700 });
+                        else if (/medium/i.test(s)) patch({ weight: 500 });
+                        else if (/light|thin/i.test(s)) patch({ weight: 300 });
+                        else patch({ weight: 400 });
+                        if (/italic|oblique|наклон/i.test(s)) patch({ slant: 10 });
+                      }}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div>
                 <p className="es-group-label">Оси формы</p>
                 <SliderRow

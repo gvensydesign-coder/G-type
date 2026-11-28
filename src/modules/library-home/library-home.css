@@ -226,17 +226,44 @@
 }
 
 .lh-sidebar {
+  --glass-alpha: 0.74;
   position: sticky;
   top: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  padding: var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--rail);
+  padding: var(--space-5);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  border-radius: var(--radius-popover);
+  background: rgb(var(--glass-tint) / var(--glass-alpha));
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--shadow-card);
   max-height: calc(100vh - 120px);
   overflow: auto;
+}
+
+.lh-disclose {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.lh-disclose .lh-sidebar-label {
+  margin: 0;
+}
+
+.lh-disclose-meta {
+  font: var(--type-meta);
+  color: var(--muted);
 }
 
 .lh-sidebar-label {
@@ -316,9 +343,10 @@
 }
 
 .lh-chip.is-on {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
+  background: var(--paper);
+  border-color: transparent;
+  color: var(--ink);
+  box-shadow: var(--shadow-control), var(--keyline);
 }
 
 .lh-library-main {
@@ -396,7 +424,7 @@
 .lh-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .lh-card {

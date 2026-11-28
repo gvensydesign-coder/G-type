@@ -292,7 +292,7 @@ a {
   min-height: 160px;
   padding: var(--space-5);
   border: 1px solid rgb(255 255 255 / 0.85);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-popover);
   background: var(--paper);
   overflow: hidden;
   cursor: pointer;

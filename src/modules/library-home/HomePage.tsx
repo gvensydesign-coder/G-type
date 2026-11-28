@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { FONT_CATALOG } from "../../data/fonts";
 import { useAppState } from "../../state/AppState";
-import { RealTag } from "../../components/ui";
 import "./library-home.css";
 
 function BrandStar() {
@@ -54,10 +53,6 @@ export function HomePage() {
           Выберите гарнитуру, продолжите черновик или создайте свой шрифт — от
           поиска до скачивания файла в одном рабочем пространстве.
         </p>
-        <div className="lh-hero-tags">
-          <RealTag>Навигация</RealTag>
-          <RealTag>Избранное · localStorage</RealTag>
-        </div>
         <div className="lh-hero-actions">
           <Link to="/library" className="ds-primary ds-focus">
             <Library size={16} strokeWidth={1.75} aria-hidden />

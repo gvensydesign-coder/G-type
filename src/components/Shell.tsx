@@ -82,7 +82,7 @@ export function Shell() {
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expanded, setExpanded] = useState(() =>
-    loadJson<boolean>("railExpanded", true),
+    loadJson<boolean>("railExpanded", false),
   );
 
   useEffect(() => {
@@ -93,11 +93,42 @@ export function Shell() {
     setDrawerOpen(false);
   }, [location.pathname]);
 
+  const activeSection = NAV.find((n) => n.match(location.pathname));
+  const sideKids =
+    expanded && activeSection?.children ? activeSection : null;
+
+  const childActive = (child: NavChild) =>
+    child.end
+      ? location.pathname === child.to
+      : location.pathname === child.to ||
+        (child.to !== "/lab" &&
+          child.to !== "/library" &&
+          location.pathname.startsWith(child.to));
+
+  const renderChildLink = (child: NavChild, onNavigate?: () => void) => {
+    const ChildIcon = child.icon;
+    return (
+      <NavLink
+        to={child.to}
+        end={child.end}
+        className={`shell-nav-child ds-focus${childActive(child) ? " is-current" : ""}`}
+        onClick={onNavigate}
+      >
+        {ChildIcon && <ChildIcon size={14} strokeWidth={1.65} aria-hidden />}
+        <span>{child.label}</span>
+        {child.to.includes("favorites") && favorites.length > 0 && (
+          <span className="shell-nav-badge">{favorites.length}</span>
+        )}
+      </NavLink>
+    );
+  };
+
   const renderNav = (forDrawer = false) => (
     <nav className="shell-nav" aria-label="Основные разделы">
       {NAV.map(({ to, label, icon: Icon, match, children }) => {
         const active = match(location.pathname);
-        const showKids = (expanded || forDrawer) && children && active;
+        /* Drawer keeps inline kids; desktop expanded uses side column */
+        const showKids = forDrawer && children && active;
         return (
           <div key={to} className={`shell-nav-block${active ? " is-active" : ""}`}>
             <NavLink
@@ -116,33 +147,11 @@ export function Shell() {
             </NavLink>
             {showKids && (
               <ul className="shell-nav-children" aria-label={`${label}: подразделы`}>
-                {children.map((child) => {
-                  const ChildIcon = child.icon;
-                  const childActive = child.end
-                    ? location.pathname === child.to
-                    : location.pathname === child.to ||
-                      (child.to !== "/lab" &&
-                        child.to !== "/library" &&
-                        location.pathname.startsWith(child.to));
-                  return (
-                    <li key={child.to}>
-                      <NavLink
-                        to={child.to}
-                        end={child.end}
-                        className={`shell-nav-child ds-focus${childActive ? " is-current" : ""}`}
-                        onClick={() => setDrawerOpen(false)}
-                      >
-                        {ChildIcon && (
-                          <ChildIcon size={14} strokeWidth={1.65} aria-hidden />
-                        )}
-                        <span>{child.label}</span>
-                        {child.to.includes("favorites") && favorites.length > 0 && (
-                          <span className="shell-nav-badge">{favorites.length}</span>
-                        )}
-                      </NavLink>
-                    </li>
-                  );
-                })}
+                {children.map((child) => (
+                  <li key={child.to}>
+                    {renderChildLink(child, () => setDrawerOpen(false))}
+                  </li>
+                ))}
               </ul>
             )}
           </div>
@@ -152,7 +161,11 @@ export function Shell() {
   );
 
   return (
-    <div className={`shell${expanded ? " is-expanded" : " is-collapsed"}`}>
+    <div
+      className={`shell${expanded ? " is-expanded" : " is-collapsed"}${
+        sideKids ? " has-side-kids" : ""
+      }`}
+    >
       <aside className="shell-rail ds-glass" aria-label="Навигация">
         <div className="shell-rail-top">
           <div className="shell-brand" title="G-type" aria-hidden>
@@ -173,7 +186,22 @@ export function Shell() {
           </button>
         </div>
         {expanded && <p className="shell-rail-heading">Меню</p>}
-        {renderNav(false)}
+        <div className="shell-rail-body">
+          {renderNav(false)}
+          {sideKids?.children && (
+            <ul
+              className="shell-nav-side"
+              aria-label={`${sideKids.label}: подразделы`}
+            >
+              <li className="shell-nav-side-label" aria-hidden>
+                {sideKids.label}
+              </li>
+              {sideKids.children.map((child) => (
+                <li key={child.to}>{renderChildLink(child)}</li>
+              ))}
+            </ul>
+          )}
+        </div>
         <div className="shell-rail-foot">
           <div className="shell-status" aria-live="polite">
             <span className="shell-family" title="Активная гарнитура">

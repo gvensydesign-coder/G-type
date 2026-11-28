@@ -1,52 +1,78 @@
-/* Floating glass rail — DS glass tokens + ref spirit (no foreign brand labels) */
+/* Floating glass rail — v5 stadium silhouette + readable frost */
 
 .shell {
+  --chrome-glass-alpha: 0.74;
   display: grid;
   grid-template-columns: 88px 1fr;
   height: 100%;
   min-height: 100vh;
   gap: 0;
   background:
-    radial-gradient(ellipse 70% 50% at 12% -10%, rgb(173 150 251 / 0.1), transparent 55%),
+    radial-gradient(ellipse 48% 70% at 0% 40%, rgb(173 150 251 / 0.16), transparent 58%),
+    radial-gradient(ellipse 40% 50% at 8% 10%, rgb(139 193 252 / 0.14), transparent 55%),
     radial-gradient(ellipse 55% 40% at 100% 0%, rgb(139 193 252 / 0.08), transparent 50%),
     linear-gradient(180deg, #f4f4f6 0%, var(--canvas) 45%, #eef0f3 100%);
   transition: grid-template-columns var(--open) var(--ease);
 }
 
 .shell.is-expanded {
-  grid-template-columns: 268px 1fr;
+  grid-template-columns: minmax(240px, 300px) 1fr;
+}
+
+.shell.is-expanded.has-side-kids {
+  grid-template-columns: minmax(300px, 360px) 1fr;
 }
 
 .shell-rail {
+  --glass-alpha: var(--chrome-glass-alpha);
   position: sticky;
-  top: var(--space-4);
+  top: 16px;
   align-self: start;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin: var(--space-4) 0 var(--space-4) var(--space-4);
-  max-height: calc(100vh - var(--space-6));
+  gap: var(--space-3);
+  margin: 16px 12px 24px 16px;
+  height: calc(100vh - 40px);
+  max-height: calc(100vh - 40px);
   padding: var(--space-3);
   border-radius: var(--radius-shell);
   background: rgb(var(--glass-tint) / var(--glass-alpha));
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid rgb(255 255 255 / 0.8);
+  backdrop-filter: blur(calc(var(--glass-blur) + 4px));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 4px));
+  border: 1px solid rgb(255 255 255 / 0.85);
   box-shadow: var(--shadow-float);
   z-index: 3;
-  overflow: auto;
+  overflow: hidden;
   transition:
     width var(--open) var(--ease),
+    height var(--open) var(--ease),
     border-radius var(--open) var(--ease),
-    padding var(--open) var(--ease);
+    padding var(--open) var(--ease),
+    margin var(--open) var(--ease);
 }
 
 .shell.is-collapsed .shell-rail {
-  width: 64px;
-  margin-left: var(--space-4);
-  padding: var(--space-2);
+  width: 60px;
+  margin: 16px 10px 24px 16px;
+  padding: 14px 8px;
   border-radius: var(--radius-pill);
   align-items: center;
+  height: calc(100vh - 32px);
+  max-height: calc(100vh - 32px);
+}
+
+.shell-rail-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: var(--space-3);
+  overflow: hidden;
+}
+
+.shell.is-expanded.has-side-kids .shell-rail-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(112px, 140px);
+  gap: var(--space-2);
 }
 
 .shell-rail-top {
@@ -54,11 +80,12 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  margin-bottom: var(--space-1);
+  flex-shrink: 0;
 }
 
 .shell.is-collapsed .shell-rail-top {
   flex-direction: column;
+  gap: var(--space-3);
 }
 
 .shell-brand {
@@ -68,7 +95,7 @@
   height: 40px;
   border-radius: var(--radius-pill);
   color: var(--ink);
-  background: var(--paper);
+  background: rgb(255 255 255 / 0.72);
   box-shadow: var(--shadow-control), var(--keyline);
   flex-shrink: 0;
 }
@@ -87,16 +114,17 @@
 }
 
 .shell-collapse-btn:hover {
-  background: var(--well);
+  background: rgb(255 255 255 / 0.55);
   color: var(--ink);
 }
 
 .shell-rail-heading {
-  margin: var(--space-1) var(--space-2) var(--space-2);
+  margin: 0 var(--space-2);
   font: var(--type-meta);
   color: var(--muted);
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  flex-shrink: 0;
 }
 
 .shell.is-collapsed .shell-rail-heading {
@@ -106,18 +134,23 @@
 .shell-nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 10px;
   flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px;
 }
 
 .shell.is-collapsed .shell-nav {
   align-items: center;
+  gap: 12px;
+  padding-top: var(--space-2);
 }
 
 .shell-nav-block {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
 }
 
 .shell-nav-btn {
@@ -125,7 +158,7 @@
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 12px;
   border-radius: var(--radius-pill);
   color: var(--secondary);
   transition:
@@ -137,6 +170,7 @@
 .shell.is-collapsed .shell-nav-btn {
   justify-content: center;
   width: 44px;
+  height: 44px;
   padding: 0;
 }
 
@@ -150,7 +184,7 @@
 }
 
 .shell-nav-btn:hover {
-  background: rgb(255 255 255 / 0.65);
+  background: rgb(255 255 255 / 0.55);
   color: var(--ink);
 }
 
@@ -186,15 +220,40 @@
   clip: rect(0 0 0 0);
 }
 
+/* Inline kids (drawer / fallback) */
 .shell-nav-children {
   list-style: none;
-  margin: 0 0 var(--space-2) 18px;
+  margin: 0 0 var(--space-1) 18px;
   padding: 0 0 0 12px;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid rgb(0 0 0 / 0.06);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
   animation: shell-kids-in var(--open) var(--ease) both;
+}
+
+/* Side column kids — IA-safe second pane inside same glass */
+.shell-nav-side {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-popover);
+  background: rgb(255 255 255 / 0.35);
+  border: 1px solid rgb(255 255 255 / 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+  min-height: 0;
+  animation: shell-kids-in var(--open) var(--ease) both;
+}
+
+.shell-nav-side-label {
+  margin: 0 4px 4px;
+  font: var(--type-meta);
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 @keyframes shell-kids-in {
@@ -217,18 +276,19 @@
   border-radius: var(--radius-pill);
   color: var(--secondary);
   font: var(--type-body);
-  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
 }
 
 .shell-nav-child:hover {
-  background: rgb(255 255 255 / 0.7);
+  background: rgb(255 255 255 / 0.65);
   color: var(--ink);
 }
 
 .shell-nav-child.is-current {
   background: var(--paper);
   color: var(--ink);
-  box-shadow: var(--shadow-control);
+  box-shadow: var(--shadow-control), var(--keyline);
 }
 
 .shell-nav-badge {
@@ -237,8 +297,8 @@
   height: 18px;
   padding: 0 5px;
   border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--well);
+  color: var(--secondary);
   font: var(--type-meta);
   display: inline-flex;
   align-items: center;
@@ -247,29 +307,29 @@
 
 .shell-rail-foot {
   margin-top: auto;
-  padding-top: var(--space-3);
-  border-top: 1px solid rgb(0 0 0 / 0.05);
+  padding-top: var(--space-2);
+  flex-shrink: 0;
 }
 
 .shell-status {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 0 4px;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 2px;
+  align-items: center;
 }
 
 .shell.is-collapsed .shell-status {
   display: none;
 }
 
-.shell-family,
-.shell-dirty {
+.shell-family {
   display: inline-flex;
   align-items: center;
-  min-height: 22px;
-  padding: 0 8px;
+  min-height: 28px;
+  padding: 0 10px;
   border-radius: var(--radius-pill);
-  background: var(--well);
+  background: rgb(255 255 255 / 0.55);
   color: var(--secondary);
   font: var(--type-meta);
   max-width: 100%;
@@ -279,8 +339,14 @@
 }
 
 .shell-dirty {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
   background: rgb(239 113 98 / 0.14);
   color: #9a3d34;
+  font: var(--type-meta);
 }
 
 .shell-save {
@@ -303,7 +369,7 @@
   min-height: 52px;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-popover);
-  background: rgb(var(--glass-tint) / var(--glass-alpha));
+  background: rgb(var(--glass-tint) / var(--chrome-glass-alpha));
   backdrop-filter: blur(var(--glass-blur));
   border: 1px solid rgb(255 255 255 / 0.8);
   box-shadow: var(--shadow-card);
@@ -336,7 +402,7 @@
   flex-wrap: wrap;
   margin: var(--space-3) var(--space-5) 0;
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-popover);
   font: var(--type-body);
 }
 
@@ -363,6 +429,12 @@
   padding: var(--space-6) var(--space-6) var(--space-7);
 }
 
+/* Hide duplicate hub tool tabs when expanded rail already shows nested kids */
+.shell.is-expanded .lab-work-tabs,
+.shell.is-expanded .lib-hub-tabs {
+  display: none;
+}
+
 .shell-drawer-backdrop,
 .shell-drawer {
   display: none;
@@ -371,7 +443,8 @@
 @media (max-width: 768px) {
   .shell,
   .shell.is-expanded,
-  .shell.is-collapsed {
+  .shell.is-collapsed,
+  .shell.is-expanded.has-side-kids {
     grid-template-columns: 1fr;
   }
 
@@ -383,6 +456,11 @@
     display: flex;
   }
 
+  .shell.is-expanded .lab-work-tabs,
+  .shell.is-expanded .lib-hub-tabs {
+    display: inline-flex;
+  }
+
   .shell-drawer-backdrop {
     display: block;
     position: fixed;
@@ -392,6 +470,7 @@
   }
 
   .shell-drawer {
+    --glass-alpha: var(--chrome-glass-alpha);
     display: flex;
     flex-direction: column;
     position: fixed;
@@ -402,7 +481,7 @@
     padding: var(--space-4);
     border-radius: var(--radius-shell);
     background: rgb(var(--glass-tint) / var(--glass-alpha));
-    backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(calc(var(--glass-blur) + 4px));
     border: 1px solid rgb(255 255 255 / 0.8);
     box-shadow: var(--shadow-float);
     z-index: 21;
@@ -443,7 +522,8 @@
   .shell,
   .shell-rail,
   .shell-drawer,
-  .shell-nav-children {
+  .shell-nav-children,
+  .shell-nav-side {
     transition: none;
     animation: none;
   }
@@ -455,5 +535,9 @@
   .shell-mobile-bar {
     background: var(--paper);
     backdrop-filter: none;
+  }
+
+  .shell-nav-side {
+    background: var(--well);
   }
 }

@@ -8,7 +8,7 @@ import {
   type FontFamily,
 } from "../../data/fonts";
 import { useAppState } from "../../state/AppState";
-import { MockTag, PageHeader, RealTag } from "../../components/ui";
+import { MockTag, PageHeader } from "../../components/ui";
 import { FontCard } from "./FontCard";
 import { PreviewDrawer } from "./PreviewDrawer";
 import "./library-home.css";
@@ -47,6 +47,7 @@ export function LibraryPage() {
   const [query, setQuery] = useState("");
   const [activeTags, setActiveTags] = useState<string[]>([]);
   const [activeLang, setActiveLang] = useState<string | null>(null);
+  const [tagsOpen, setTagsOpen] = useState(false);
   const [preview, setPreview] = useState<FontFamily | null>(null);
   const [sampleText, setSampleText] = useState("");
 
@@ -176,23 +177,36 @@ export function LibraryPage() {
         )}
 
         <div>
-          <p className="lh-sidebar-label">Теги</p>
-          <div className="lh-chip-wrap" role="group" aria-label="Теги">
-            {ALL_TAGS.map((tag) => {
-              const on = activeTags.includes(tag);
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  className={`lh-chip ds-focus${on ? " is-on" : ""}`}
-                  aria-pressed={on}
-                  onClick={() => toggleTag(tag)}
-                >
-                  {tag}
-                </button>
-              );
-            })}
-          </div>
+          <button
+            type="button"
+            className="lh-disclose ds-focus"
+            aria-expanded={tagsOpen}
+            onClick={() => setTagsOpen((v) => !v)}
+          >
+            <span className="lh-sidebar-label">Теги</span>
+            <span className="lh-disclose-meta">
+              {activeTags.length > 0 ? `${activeTags.length} выбрано` : "Все"}
+              <span aria-hidden>{tagsOpen ? " ▴" : " ▾"}</span>
+            </span>
+          </button>
+          {tagsOpen && (
+            <div className="lh-chip-wrap" role="group" aria-label="Теги">
+              {ALL_TAGS.map((tag) => {
+                const on = activeTags.includes(tag);
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    className={`lh-chip ds-focus${on ? " is-on" : ""}`}
+                    aria-pressed={on}
+                    onClick={() => toggleTag(tag)}
+                  >
+                    {tag}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <div>
@@ -246,12 +260,7 @@ export function LibraryPage() {
                 ? "Шрифты, которые вы открывали в редакторе. История хранится в браузере."
                 : "Именованная группа библиотечных и своих шрифтов."
           }
-          actions={
-            <>
-              <RealTag>Каталог · избранное</RealTag>
-              <MockTag>Движок TTF</MockTag>
-            </>
-          }
+          actions={<MockTag>Движок TTF</MockTag>}
         />
 
         <div className="lh-toolbar">

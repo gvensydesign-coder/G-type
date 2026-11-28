@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Heart } from "lucide-react";
 import { FONT_CATALOG } from "../../data/fonts";
 import { useAppState } from "../../state/AppState";
-import { PageHeader, RealTag } from "../../components/ui";
+import { PageHeader } from "../../components/ui";
 import { FontCard } from "./FontCard";
 import { PreviewDrawer } from "./PreviewDrawer";
 import { useState } from "react";
@@ -28,7 +28,6 @@ export function FavoritesPage() {
       <PageHeader
         title="Избранное"
         description="Сохранённые гарнитуры. Список переживает перезагрузку браузера."
-        actions={<RealTag>localStorage</RealTag>}
       />
 
       {list.length === 0 ? (
