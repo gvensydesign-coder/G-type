@@ -478,8 +478,9 @@
 }
 
 .lp-paper-glyph.is-ok {
-  outline: 2px solid rgb(47 107 79 / 0.35);
+  outline: 2px solid var(--ink);
   outline-offset: 0;
+  box-shadow: var(--shadow-control);
 }
 
 .lp-paper-glyph.is-doubt {
@@ -586,8 +587,9 @@
 }
 
 .lp-chal-status.is-done {
-  background: rgb(47 107 79 / 0.12);
-  color: #2f6b4f;
+  background: var(--well);
+  color: var(--ink);
+  box-shadow: var(--shadow-control);
 }
 
 .lp-lesson-body p {
@@ -662,8 +664,9 @@
 }
 
 .lp-quiz-option.is-correct {
-  outline: 2px solid #2f6b4f;
-  background: rgb(47 107 79 / 0.08);
+  outline: 2px solid var(--ink);
+  background: var(--well);
+  box-shadow: var(--shadow-control);
 }
 
 .lp-quiz-option.is-wrong {
@@ -799,7 +802,7 @@
 }
 
 .lp-status-ok {
-  color: #2f6b4f;
+  color: var(--ink);
   font: var(--type-meta);
 }
 

@@ -25,7 +25,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: var(--control-height);
   padding: 0 12px;
   border-radius: var(--radius-pill);
   color: var(--secondary);
@@ -67,7 +67,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: var(--control-height);
   padding: 0 12px;
   border-radius: var(--radius-pill);
   color: var(--secondary);

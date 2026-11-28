@@ -192,7 +192,7 @@
   left: 50%;
   transform: translateX(-50%) translateY(2px);
   padding: 6px 10px;
-  border-radius: var(--radius-key);
+  border-radius: var(--radius-popover);
   background: var(--paper);
   border: 1px solid rgb(255 255 255 / 0.8);
   box-shadow: var(--shadow-float);
@@ -200,7 +200,7 @@
   font: var(--type-meta);
   white-space: nowrap;
   opacity: 0;
-  transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease);
+  transition: opacity var(--open) var(--ease), transform var(--open) var(--ease);
 }
 
 .es-float-tool:hover .es-float-tip,

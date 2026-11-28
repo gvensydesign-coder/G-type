@@ -123,7 +123,7 @@
 }
 
 .lh-quick-card:hover {
-  background: #fafafb;
+  background: var(--well);
   box-shadow: var(--shadow-float);
 }
 

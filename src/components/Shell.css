@@ -212,7 +212,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
+  min-height: var(--row-height);
   padding: 0 10px;
   border-radius: var(--radius-pill);
   color: var(--secondary);
