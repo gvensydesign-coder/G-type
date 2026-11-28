@@ -24,6 +24,7 @@ export function previewStyle(params: EditorParams): CSSProperties {
     transform: `skewX(${skew}deg)`,
     filter,
     fontVariationSettings: `'wght' ${weight}, 'wdth' ${params.width}`,
+    fontFamily: "var(--font-ui)",
   };
 }
 
@@ -37,4 +38,21 @@ export function glyphPreviewStyle(
     lineHeight: 1,
     transform: `skewX(${params.slant / -10}deg)`,
   };
+}
+
+export function styleForCompare(
+  params: EditorParams,
+  variant: "a" | "b",
+): CSSProperties {
+  if (variant === "a") {
+    return previewStyle({ ...params, opticalSize: 28, zoom: 100 });
+  }
+  return previewStyle({
+    ...params,
+    opticalSize: 28,
+    zoom: 100,
+    weight: Math.min(900, params.weight + 120),
+    width: Math.max(75, params.width - 6),
+    slant: params.slant + 3,
+  });
 }

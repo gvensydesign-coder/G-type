@@ -1,15 +1,14 @@
-# editor-suite drop — ready
+# editor-suite drop (redesign)
 
-Exports from `index.tsx`:
+Required exports from `index.tsx`:
 
-- `EditorPage` — glyph stage, sample text, glyph grid, inspector sliders/switches → `useAppState`
-- `CheckPage` — sample, heatmap bars, fixable issues, 36-language chips
-- `KerningPage` — pair list, value slider, restore auto, sample text
-- `ComparePage` — side-by-side / overlay, library + drafts
-- `TesterPage` — preset sizes + custom size, sample texts
+- `EditorPage` — params, sample, glyph list, presets, OpenType, history, export affordances
+- `CheckPage` — coverage, 36 languages, metrics, heatmap, fix / fix-all (reversible)
+- `KerningPage` — pair + in-text, auto/manual, flagged filter
+- `ComparePage` — side-by-side / overlay, two lines, library + drafts
+- `TesterPage` — editable sample, sizes, tracking / leading / align
 
-Also: `editor-suite.css`, `mockPreview.ts` (CSS mock engine — labeled in UI).
+Install path: `src/modules/editor-suite/`  
+Imports: `../../state/AppState`, `../../data/fonts`, `../../components/ui`, `../../lib/storage`
 
-Imports use `../../state/AppState`, `../../data/fonts`, `../../components/ui`, `../../lib/storage`.
-
-Contract: `/cursor/stores/self/internal/g-type-build-contract.md`
+Mock font engine labeled with `MockTag` / disabled export buttons.

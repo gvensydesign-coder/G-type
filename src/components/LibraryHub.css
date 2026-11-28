@@ -1,0 +1,69 @@
+.lib-hub {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.lib-hub-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.lib-hub-title {
+  margin: 0;
+  font: var(--type-section);
+  letter-spacing: -0.015em;
+}
+
+.lib-hub-desc {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font: var(--type-body);
+  max-width: 42ch;
+}
+
+.lib-hub-tabs {
+  display: inline-flex;
+  padding: 4px;
+  gap: 2px;
+  background: rgb(var(--glass-tint) / var(--glass-alpha));
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid rgb(255 255 255 / 0.8);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+}
+
+.lib-hub-tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: var(--secondary);
+  font: var(--type-action);
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
+}
+
+.lib-hub-tabs a:hover {
+  color: var(--ink);
+}
+
+.lib-hub-tabs a.active,
+.lib-hub-tabs a[aria-current="page"] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-control);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lib-hub-tabs {
+    background: var(--well);
+    backdrop-filter: none;
+  }
+}

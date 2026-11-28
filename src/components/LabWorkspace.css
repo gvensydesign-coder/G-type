@@ -1,0 +1,101 @@
+.lab-work {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 100%;
+}
+
+.lab-work-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.lab-work-intro {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--type-meta);
+  color: var(--muted);
+}
+
+.lab-work-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  color: var(--secondary);
+  background: rgb(var(--glass-tint) / var(--glass-alpha));
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid rgb(255 255 255 / 0.8);
+  box-shadow: var(--shadow-control);
+  transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+
+.lab-work-back:hover {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.lab-work-sep {
+  opacity: 0.45;
+}
+
+.lab-work-family {
+  color: var(--ink);
+  font: var(--type-action);
+}
+
+.lab-work-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 4px;
+  gap: 2px;
+  background: rgb(var(--glass-tint) / var(--glass-alpha));
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid rgb(255 255 255 / 0.8);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+}
+
+.lab-work-tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  color: var(--secondary);
+  font: var(--type-action);
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
+}
+
+.lab-work-tabs a:hover {
+  color: var(--ink);
+}
+
+.lab-work-tabs a.active,
+.lab-work-tabs a[aria-current="page"] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-control);
+}
+
+.lab-work-body {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lab-work-tabs,
+  .lab-work-back {
+    background: var(--well);
+    backdrop-filter: none;
+  }
+}

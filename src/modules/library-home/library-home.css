@@ -3,16 +3,16 @@
 .lh-favorites {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
   min-height: 100%;
 }
 
 .lh-hero {
   position: relative;
   overflow: hidden;
-  padding: var(--space-6) var(--space-5);
+  padding: var(--space-7) var(--space-6);
   border-radius: var(--radius-shell);
-  border: 1px solid var(--line);
+  border: 1px solid rgb(255 255 255 / 0.8);
   background: linear-gradient(165deg, #f4f3f8 0%, var(--paper) 42%, #e8eaf0 100%);
   box-shadow: var(--shadow-card);
 }
@@ -112,9 +112,9 @@
   align-items: flex-start;
   gap: var(--space-2);
   min-height: 140px;
-  padding: var(--space-4);
+  padding: var(--space-5);
   text-align: left;
-  border: 1px solid var(--line);
+  border: 1px solid rgb(255 255 255 / 0.85);
   border-radius: var(--radius-card);
   background: var(--paper);
   box-shadow: var(--shadow-card);
@@ -371,6 +371,12 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.lh-scope-note {
+  margin: 0 0 var(--space-3);
+  font: var(--type-body);
+  color: var(--muted);
 }
 
 .lh-result-count {

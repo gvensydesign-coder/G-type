@@ -1,109 +1,275 @@
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Beaker,
-  BookOpen,
   CheckSquare,
   Columns2,
   Heart,
   Home,
   Library,
+  Menu,
   MoveHorizontal,
+  PanelLeftClose,
+  PanelLeftOpen,
   PenTool,
   Type,
-  User,
   Users,
+  X,
 } from "lucide-react";
+import { loadJson, saveJson } from "../lib/storage";
 import { useAppState, useActiveFamily } from "../state/AppState";
 import "./Shell.css";
+
+type NavChild = { to: string; label: string; icon?: typeof Home; end?: boolean };
 
 const NAV: {
   to: string;
   label: string;
   icon: typeof Home;
-  end?: boolean;
+  match: (p: string) => boolean;
+  children?: NavChild[];
 }[] = [
-  { to: "/", label: "Главная", icon: Home, end: true },
-  { to: "/library", label: "Библиотека", icon: Library },
-  { to: "/favorites", label: "Избранное", icon: Heart },
-  { to: "/editor", label: "Редактор", icon: PenTool },
-  { to: "/check", label: "Проверка", icon: CheckSquare },
-  { to: "/kerning", label: "Кернинг", icon: MoveHorizontal },
-  { to: "/compare", label: "Сравнение", icon: Columns2 },
-  { to: "/tester", label: "Тестер", icon: Type },
-  { to: "/lab", label: "Лаборатория", icon: Beaker },
-  { to: "/community", label: "Сообщество", icon: Users },
-  { to: "/profile", label: "Профиль", icon: User },
+  {
+    to: "/",
+    label: "Главная",
+    icon: Home,
+    match: (p) => p === "/" || p === "/me",
+  },
+  {
+    to: "/library",
+    label: "Библиотека",
+    icon: Library,
+    match: (p) => p.startsWith("/library"),
+    children: [
+      { to: "/library", label: "Каталог", end: true },
+      { to: "/library/favorites", label: "Избранное", icon: Heart },
+    ],
+  },
+  {
+    to: "/lab",
+    label: "Лаборатория",
+    icon: Beaker,
+    match: (p) => p.startsWith("/lab"),
+    children: [
+      { to: "/lab", label: "Сценарии", end: true },
+      { to: "/lab/work/editor", label: "Редактор", icon: PenTool },
+      { to: "/lab/work/check", label: "Проверка", icon: CheckSquare },
+      { to: "/lab/work/kerning", label: "Кернинг", icon: MoveHorizontal },
+      { to: "/lab/work/compare", label: "Сравнение", icon: Columns2 },
+      { to: "/lab/work/tester", label: "Тестер", icon: Type },
+    ],
+  },
+  {
+    to: "/community",
+    label: "Сообщество",
+    icon: Users,
+    match: (p) => p.startsWith("/community"),
+  },
 ];
 
 export function Shell() {
-  const { saveStatus } = useAppState();
+  const {
+    saveStatus,
+    saveError,
+    dirty,
+    favorites,
+    restoreOffer,
+    acceptRestore,
+    dismissRestore,
+  } = useAppState();
   const family = useActiveFamily();
   const location = useLocation();
+  const navigate = useNavigate();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [expanded, setExpanded] = useState(() =>
+    loadJson<boolean>("railExpanded", true),
+  );
 
-  const section =
-    NAV.find((n) =>
-      n.end ? location.pathname === "/" : location.pathname.startsWith(n.to),
-    )?.label ?? "G-type";
+  useEffect(() => {
+    saveJson("railExpanded", expanded);
+  }, [expanded]);
+
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [location.pathname]);
+
+  const renderNav = (forDrawer = false) => (
+    <nav className="shell-nav" aria-label="Основные разделы">
+      {NAV.map(({ to, label, icon: Icon, match, children }) => {
+        const active = match(location.pathname);
+        const showKids = (expanded || forDrawer) && children && active;
+        return (
+          <div key={to} className={`shell-nav-block${active ? " is-active" : ""}`}>
+            <NavLink
+              to={to}
+              end={to === "/"}
+              className={`shell-nav-btn ds-focus${active ? " is-current" : ""}`}
+              aria-label={label}
+              aria-current={active ? "page" : undefined}
+              title={label}
+              onClick={() => setDrawerOpen(false)}
+            >
+              <span className="shell-nav-icon" aria-hidden>
+                <Icon size={20} strokeWidth={1.65} />
+              </span>
+              <span className="shell-nav-label">{label}</span>
+            </NavLink>
+            {showKids && (
+              <ul className="shell-nav-children" aria-label={`${label}: подразделы`}>
+                {children.map((child) => {
+                  const ChildIcon = child.icon;
+                  const childActive = child.end
+                    ? location.pathname === child.to
+                    : location.pathname === child.to ||
+                      (child.to !== "/lab" &&
+                        child.to !== "/library" &&
+                        location.pathname.startsWith(child.to));
+                  return (
+                    <li key={child.to}>
+                      <NavLink
+                        to={child.to}
+                        end={child.end}
+                        className={`shell-nav-child ds-focus${childActive ? " is-current" : ""}`}
+                        onClick={() => setDrawerOpen(false)}
+                      >
+                        {ChildIcon && (
+                          <ChildIcon size={14} strokeWidth={1.65} aria-hidden />
+                        )}
+                        <span>{child.label}</span>
+                        {child.to.includes("favorites") && favorites.length > 0 && (
+                          <span className="shell-nav-badge">{favorites.length}</span>
+                        )}
+                      </NavLink>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        );
+      })}
+    </nav>
+  );
 
   return (
-    <div className="shell">
-      <aside className="shell-rail" aria-label="Разделы">
-        <div className="shell-brand" title="G-type">
-          <BrandMark />
-          <span className="shell-brand-text">G</span>
-        </div>
-        <nav className="shell-nav">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                `shell-nav-btn ds-focus${isActive ? " is-current" : ""}`
-              }
-              aria-label={label}
-              title={label}
-            >
-              <Icon size={20} strokeWidth={1.65} aria-hidden />
-              {to === "/community" && <span className="shell-dot" aria-hidden />}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="shell-rail-foot">
-          <NavLink
-            to="/community"
-            className="shell-help ds-focus"
-            aria-label="Уроки и справка"
-            title="Уроки"
-          >
-            <BookOpen size={18} strokeWidth={1.65} />
-          </NavLink>
-        </div>
-      </aside>
-
-      <div className="shell-main">
-        <header className="shell-top">
-          <div className="shell-top-left">
-            <p className="shell-kicker">G-type</p>
-            <h1 className="shell-title">{section}</h1>
+    <div className={`shell${expanded ? " is-expanded" : " is-collapsed"}`}>
+      <aside className="shell-rail ds-glass" aria-label="Навигация">
+        <div className="shell-rail-top">
+          <div className="shell-brand" title="G-type" aria-hidden>
+            <BrandMark />
           </div>
-          <div className="shell-top-right">
+          <button
+            type="button"
+            className="shell-collapse-btn ds-focus"
+            aria-label={expanded ? "Свернуть меню" : "Развернуть меню"}
+            aria-expanded={expanded}
+            onClick={() => setExpanded((v) => !v)}
+          >
+            {expanded ? (
+              <PanelLeftClose size={18} strokeWidth={1.65} />
+            ) : (
+              <PanelLeftOpen size={18} strokeWidth={1.65} />
+            )}
+          </button>
+        </div>
+        {expanded && <p className="shell-rail-heading">Меню</p>}
+        {renderNav(false)}
+        <div className="shell-rail-foot">
+          <div className="shell-status" aria-live="polite">
             <span className="shell-family" title="Активная гарнитура">
               {family.name}
             </span>
-            <span
-              className="shell-save"
-              aria-live="polite"
-              data-status={saveStatus}
-            >
+            {dirty && <span className="shell-dirty">Изменено</span>}
+            <span className="shell-save" data-status={saveStatus}>
               {saveStatus === "saving"
-                ? "Сохраняем…"
+                ? "…"
                 : saveStatus === "saved"
                   ? "Сохранено"
-                  : ""}
+                  : saveStatus === "error"
+                    ? "Ошибка"
+                    : ""}
             </span>
           </div>
-        </header>
+        </div>
+      </aside>
+
+      {drawerOpen && (
+        <div
+          className="shell-drawer-backdrop"
+          onClick={() => setDrawerOpen(false)}
+        />
+      )}
+      <aside
+        className={`shell-drawer ds-glass${drawerOpen ? " is-open" : ""}`}
+        aria-hidden={!drawerOpen}
+        aria-label="Меню разделов"
+      >
+        <div className="shell-drawer-head">
+          <span className="shell-drawer-title">Меню</span>
+          <button
+            type="button"
+            className="ds-quiet ds-focus"
+            aria-label="Закрыть меню"
+            onClick={() => setDrawerOpen(false)}
+          >
+            <X size={18} />
+          </button>
+        </div>
+        {renderNav(true)}
+      </aside>
+
+      <div className="shell-main">
+        <div className="shell-mobile-bar ds-glass">
+          <button
+            type="button"
+            className="shell-menu-btn ds-focus"
+            aria-label="Открыть меню"
+            onClick={() => setDrawerOpen(true)}
+          >
+            <Menu size={20} strokeWidth={1.65} />
+          </button>
+          <span className="shell-mobile-brand">G-type</span>
+          <span className="shell-family">{family.name}</span>
+        </div>
+
+        {saveError && (
+          <div className="shell-banner shell-banner-error" role="alert">
+            {saveError}
+          </div>
+        )}
+        {restoreOffer && (
+          <div className="shell-banner shell-banner-restore ds-glass" role="status">
+            <span>
+              Есть незавершённая работа «{restoreOffer.name}». Восстановить?
+            </span>
+            <div className="shell-banner-actions">
+              <button
+                type="button"
+                className="ds-primary ds-focus"
+                onClick={() => {
+                  acceptRestore();
+                  if (restoreOffer.route) navigate(restoreOffer.route);
+                }}
+              >
+                Восстановить
+              </button>
+              <button
+                type="button"
+                className="ds-secondary ds-focus"
+                onClick={() => dismissRestore(true)}
+              >
+                В черновики
+              </button>
+              <button
+                type="button"
+                className="ds-quiet ds-focus"
+                onClick={() => dismissRestore(false)}
+              >
+                Отклонить
+              </button>
+            </div>
+          </div>
+        )}
         <main className="shell-content page-enter" key={location.pathname}>
           <Outlet />
         </main>
@@ -114,7 +280,7 @@ export function Shell() {
 
 function BrandMark() {
   return (
-    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden>
+    <svg width="22" height="22" viewBox="0 0 28 28" aria-hidden>
       <path
         d="M14 3.2 16.8 10.2 24.2 11.1 18.7 16.2 20.3 23.5 14 19.8 7.7 23.5 9.3 16.2 3.8 11.1 11.2 10.2Z"
         fill="currentColor"

@@ -1,12 +1,10 @@
-# library-home drop — ready
+# library-home drop (TZ redesign)
 
 Exports from `index.tsx`:
+- `HomePage`
+- `LibraryPage`
+- `FavoritesPage`
 
-- `HomePage` — Главная (brand hero, CTAs, favorites/history/collections)
-- `LibraryPage` — Библиотека (19 families, search, tags, tabs, favorites via `useAppState`)
-
-Files: `index.tsx`, `HomePage.tsx`, `LibraryPage.tsx`, `library-home.css`
-
-Imports assume `src/modules/library-home/` → `../../state/AppState`, `../../data/fonts`, `../../components/ui`.
-
+Catalog data lives in app `src/data/fonts.ts` (19 TZ family names).
+Wire: `/`, `/library`, `/favorites`.
 See `/cursor/stores/self/internal/g-type-build-contract.md`.
