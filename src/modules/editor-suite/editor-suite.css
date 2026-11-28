@@ -173,7 +173,7 @@
   width: 1px;
   height: 28px;
   margin: 0 6px;
-  background: rgb(0 0 0 / 0.1);
+  background: var(--line);
   flex-shrink: 0;
 }
 
@@ -427,7 +427,7 @@
 }
 
 .es-glyph-cell:hover {
-  background: #f8f8fa;
+  background: var(--well);
 }
 
 .es-glyph-cell.is-selected {

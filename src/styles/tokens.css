@@ -270,7 +270,7 @@ a {
   height: 34px;
   padding: 0 var(--space-3);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--secondary);
   font: var(--type-action);

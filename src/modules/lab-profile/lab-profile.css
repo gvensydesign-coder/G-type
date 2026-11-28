@@ -398,9 +398,9 @@
 
 .lp-draw-placeholder {
   position: absolute;
-  inset: 24px;
+  inset: var(--space-5);
   border: 1px dashed var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   display: grid;
   place-items: center;
   gap: 8px;
