@@ -414,9 +414,22 @@
 .es-metrics-base {
   position: absolute;
   left: 0;
-  font: var(--type-meta);
+  font: 500 10px/1 var(--font-ui);
+  letter-spacing: 0.02em;
   color: var(--muted);
+  opacity: 0;
   transform: translateY(-50%);
+  transition: opacity var(--fast) var(--ease);
+  pointer-events: none;
+}
+
+.es-glyph-stage:hover .es-metrics-cap,
+.es-glyph-stage:hover .es-metrics-x,
+.es-glyph-stage:hover .es-metrics-base,
+.es-glyph-stage:focus-within .es-metrics-cap,
+.es-glyph-stage:focus-within .es-metrics-x,
+.es-glyph-stage:focus-within .es-metrics-base {
+  opacity: 0.72;
 }
 
 .es-metrics-cap {
@@ -427,6 +440,23 @@
 }
 .es-metrics-base {
   top: 100%;
+}
+
+.es-panel-head-compact {
+  justify-content: flex-start;
+  gap: var(--space-4);
+}
+
+.es-panel-head-compact .switch-row {
+  width: auto;
+  min-width: 0;
+  gap: var(--space-2);
+  padding: 0;
+  justify-content: flex-start;
+}
+
+.es-panel-head-compact .switch-row:hover {
+  background: transparent;
 }
 
 .es-glyph-char {

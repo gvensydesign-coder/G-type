@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { loadJson, saveJson } from "../../lib/storage";
 import { FONT_CATALOG } from "../../data/fonts";
-import { PageHeader } from "../../components/ui";
 import { LESSONS } from "./lessons";
 import {
   CHALLENGES,
@@ -94,32 +93,39 @@ export function CommunityPage() {
   }
 
   return (
-    <div className="lp-stack">
-      <PageHeader
-        title="Сообщество"
-        description="Уроки и челленджи локально в браузере — без серверного приёма."
-      />
-
-      <div className="lp-hub-tabs" role="tablist" aria-label="Разделы сообщества">
-        <button
-          type="button"
-          role="tab"
-          className={`ds-focus${state.tab === "lessons" ? " active" : ""}`}
-          aria-selected={state.tab === "lessons"}
-          onClick={() => setState((s) => ({ ...s, tab: "lessons" }))}
+    <div className="lp-stack lp-stack-wide">
+      <header className="lp-community-head">
+        <div>
+          <h1 className="lp-community-title">Сообщество</h1>
+          <p className="lp-community-desc">
+            Уроки и челленджи локально в браузере — без серверного приёма.
+          </p>
+        </div>
+        <div
+          className="lp-hub-tabs"
+          role="tablist"
+          aria-label="Разделы сообщества"
         >
-          Уроки
-        </button>
-        <button
-          type="button"
-          role="tab"
-          className={`ds-focus${state.tab === "challenges" ? " active" : ""}`}
-          aria-selected={state.tab === "challenges"}
-          onClick={() => setState((s) => ({ ...s, tab: "challenges" }))}
-        >
-          Челленджи
-        </button>
-      </div>
+          <button
+            type="button"
+            role="tab"
+            className={`ds-focus${state.tab === "lessons" ? " active" : ""}`}
+            aria-selected={state.tab === "lessons"}
+            onClick={() => setState((s) => ({ ...s, tab: "lessons" }))}
+          >
+            Уроки
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className={`ds-focus${state.tab === "challenges" ? " active" : ""}`}
+            aria-selected={state.tab === "challenges"}
+            onClick={() => setState((s) => ({ ...s, tab: "challenges" }))}
+          >
+            Челленджи
+          </button>
+        </div>
+      </header>
 
       {state.tab === "lessons" && lesson && (
         <div className="lp-lessons">
@@ -145,8 +151,10 @@ export function CommunityPage() {
           </aside>
 
           <section className="ds-panel lp-panel" aria-labelledby="lesson-title">
-            <h3 id="lesson-title">{lesson.title}</h3>
-            <p>{lesson.summary}</p>
+            <p id="lesson-title" className="lp-lesson-eyebrow">
+              {lesson.title}
+            </p>
+            <p className="lp-lesson-lead">{lesson.summary}</p>
             <div className="lp-chips" style={{ marginBottom: 16 }}>
               {lesson.topics.map((t) => (
                 <span key={t} className="lp-chip">

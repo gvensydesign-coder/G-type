@@ -222,8 +222,8 @@
 /* —— Library layout —— */
 .lh-library {
   display: grid;
-  grid-template-columns: 268px 1fr;
-  gap: var(--space-5);
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--space-4);
   align-items: start;
 }
 
@@ -363,19 +363,19 @@
 .lh-library-main {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-3);
   min-width: 0;
 }
 
-.lh-engine-meta {
-  margin: calc(var(--space-2) * -1) 0 0;
+.lh-scope-meta {
+  margin: 0;
   font: var(--type-meta);
   color: var(--muted);
 }
 
 .lh-toolbar {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr;
   gap: var(--space-3);
   align-items: center;
 }

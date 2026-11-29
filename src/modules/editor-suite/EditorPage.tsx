@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import {
   Download,
   Minus,
@@ -16,6 +17,7 @@ import {
   SliderRow,
   SwitchRow,
 } from "../../components/ui";
+import type { LabWorkOutletContext } from "../../components/LabWorkspace";
 import { glyphPreviewStyle, previewStyle } from "./mockPreview";
 import {
   createHistory,
@@ -98,6 +100,61 @@ export function EditorPage() {
   };
 
   void histTick;
+  const { setBarChrome } = useOutletContext<LabWorkOutletContext>();
+
+  useEffect(() => {
+    setBarChrome(
+      <div
+        className="lab-work-hist"
+        role="toolbar"
+        aria-label="История и масштаб"
+      >
+        <button
+          type="button"
+          className="lab-work-hist-btn ds-focus"
+          aria-label="Отменить"
+          title="Отменить · ⌘Z"
+          disabled={!history.current.canUndo()}
+          onClick={undo}
+        >
+          <Undo2 size={16} strokeWidth={1.75} />
+        </button>
+        <button
+          type="button"
+          className="lab-work-hist-btn ds-focus"
+          aria-label="Повторить"
+          title="Повторить · ⌘⇧Z"
+          disabled={!history.current.canRedo()}
+          onClick={redo}
+        >
+          <Redo2 size={16} strokeWidth={1.75} />
+        </button>
+        <span className="lab-work-hist-sep" aria-hidden />
+        <button
+          type="button"
+          className="lab-work-hist-btn ds-focus"
+          aria-label="Уменьшить"
+          title="Масштаб −"
+          onClick={() => patch({ zoom: Math.max(50, params.zoom - 10) })}
+        >
+          <Minus size={16} strokeWidth={1.75} />
+        </button>
+        <span className="lab-work-hist-zoom" aria-live="polite">
+          {params.zoom}%
+        </span>
+        <button
+          type="button"
+          className="lab-work-hist-btn ds-focus"
+          aria-label="Увеличить"
+          title="Масштаб +"
+          onClick={() => patch({ zoom: Math.min(200, params.zoom + 10) })}
+        >
+          <Plus size={16} strokeWidth={1.75} />
+        </button>
+      </div>,
+    );
+    return () => setBarChrome(null);
+  }, [setBarChrome, params.zoom, histTick]);
 
   return (
     <div className="es-layout es-layout-editor">
@@ -115,58 +172,6 @@ export function EditorPage() {
               <span className="es-glyph-char" style={glyphPreviewStyle(params)}>
                 {params.selectedGlyph}
               </span>
-              <div
-                className="es-float-dock es-float-dock-aux"
-                role="toolbar"
-                aria-label="История и масштаб"
-              >
-                <button
-                  type="button"
-                  className="es-float-tool"
-                  aria-label="Отменить"
-                  disabled={!history.current.canUndo()}
-                  onClick={undo}
-                >
-                  <Undo2 size={18} strokeWidth={1.75} />
-                  <span className="es-float-tip">Отменить · ⌘Z</span>
-                </button>
-                <button
-                  type="button"
-                  className="es-float-tool"
-                  aria-label="Повторить"
-                  disabled={!history.current.canRedo()}
-                  onClick={redo}
-                >
-                  <Redo2 size={18} strokeWidth={1.75} />
-                  <span className="es-float-tip">Повторить · ⌘⇧Z</span>
-                </button>
-                <span className="es-float-dock-sep" aria-hidden />
-                <button
-                  type="button"
-                  className="es-float-tool"
-                  aria-label="Уменьшить"
-                  onClick={() =>
-                    patch({ zoom: Math.max(50, params.zoom - 10) })
-                  }
-                >
-                  <Minus size={18} strokeWidth={1.75} />
-                  <span className="es-float-tip">Масштаб −</span>
-                </button>
-                <span className="es-float-zoom" aria-live="polite">
-                  {params.zoom}%
-                </span>
-                <button
-                  type="button"
-                  className="es-float-tool"
-                  aria-label="Увеличить"
-                  onClick={() =>
-                    patch({ zoom: Math.min(200, params.zoom + 10) })
-                  }
-                >
-                  <Plus size={18} strokeWidth={1.75} />
-                  <span className="es-float-tip">Масштаб +</span>
-                </button>
-              </div>
               <div
                 className="es-float-dock es-float-dock-primary"
                 role="toolbar"
@@ -205,7 +210,7 @@ export function EditorPage() {
         </section>
 
         <section className="es-panel" aria-label="Образец и сетка">
-          <div className="es-panel-head">
+          <div className="es-panel-head es-panel-head-compact">
             <h3 className="es-panel-title">Образец и сетка знаков</h3>
             <SwitchRow
               label="Сетка"

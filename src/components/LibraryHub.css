@@ -1,28 +1,21 @@
 .lib-hub {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-3);
 }
 
 .lib-hub-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .lib-hub-title {
   margin: 0;
   font: var(--type-section);
   letter-spacing: -0.015em;
-}
-
-.lib-hub-desc {
-  margin: var(--space-1) 0 0;
-  color: var(--muted);
-  font: var(--type-meta);
-  max-width: 42ch;
 }
 
 .lib-hub-tabs {

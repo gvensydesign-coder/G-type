@@ -8,7 +8,6 @@ import {
   type FontFamily,
 } from "../../data/fonts";
 import { useAppState } from "../../state/AppState";
-import { PageHeader } from "../../components/ui";
 import { FontCard } from "./FontCard";
 import { PreviewDrawer } from "./PreviewDrawer";
 import "./library-home.css";
@@ -49,9 +48,7 @@ export function LibraryPage() {
   const [activeLang, setActiveLang] = useState<string | null>(null);
   const [tagsOpen, setTagsOpen] = useState(false);
   const [langsOpen, setLangsOpen] = useState(false);
-  const [sampleOpen, setSampleOpen] = useState(false);
   const [preview, setPreview] = useState<FontFamily | null>(null);
-  const [sampleText, setSampleText] = useState("");
   const LANG_PREVIEW = 6;
 
   const setScope = (next: Scope) => {
@@ -275,23 +272,13 @@ export function LibraryPage() {
       </aside>
 
       <div className="lh-library-main">
-        <PageHeader
-          title={
-            scope === "collections"
-              ? activeCollection?.name ?? "Подборки"
-              : scope === "history"
-                ? "Недавно открытые"
-                : "Библиотека"
-          }
-          description={
-            scope === "all"
-              ? `${FONT_CATALOG.length} встроенных гарнитур. Поиск по названию, описанию, году и тегам; фильтры по языкам.`
-              : scope === "history"
-                ? "Шрифты, которые вы открывали в редакторе. История хранится в браузере."
-                : "Именованная группа библиотечных и своих шрифтов."
-          }
-        />
-        <p className="lh-engine-meta">Движок TTF — макет</p>
+        {scope !== "all" && (
+          <p className="lh-scope-meta">
+            {scope === "history"
+              ? "Недавно открытые"
+              : (activeCollection?.name ?? "Подборки")}
+          </p>
+        )}
 
         <div className="lh-toolbar">
           <label className="lh-search">
@@ -315,32 +302,9 @@ export function LibraryPage() {
               </button>
             )}
           </label>
-          <p className="lh-result-count" aria-live="polite">
+          <span className="visually-hidden" aria-live="polite">
             {filtered.length} из {FONT_CATALOG.length}
-          </p>
-        </div>
-        <div className="lh-sample-row">
-          <button
-            type="button"
-            className="lh-disclose lh-sample-disclose ds-focus"
-            aria-expanded={sampleOpen}
-            onClick={() => setSampleOpen((v) => !v)}
-          >
-            <span className="lh-sidebar-label">Образец на карточках</span>
-            <span className="lh-disclose-meta" aria-hidden>
-              {sampleOpen ? "▴" : "▾"}
-            </span>
-          </button>
-          {sampleOpen && (
-            <input
-              className="ds-field"
-              type="text"
-              placeholder="Свой текст…"
-              value={sampleText}
-              onChange={(e) => setSampleText(e.target.value)}
-              aria-label="Образец текста на карточках"
-            />
-          )}
+          </span>
         </div>
 
         {activeTags.length > 0 && (
@@ -385,7 +349,6 @@ export function LibraryPage() {
                 key={font.id}
                 font={font}
                 favorited={favorites.includes(font.id)}
-                previewText={sampleText}
                 onToggleFavorite={toggleFavorite}
                 onOpen={openInEditor}
                 onPreview={setPreview}

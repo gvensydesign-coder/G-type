@@ -12,14 +12,9 @@ export function LibraryHub() {
   return (
     <div className="lib-hub">
       <header className="lib-hub-head">
-        <div>
-          <h1 className="lib-hub-title">Библиотека</h1>
-          <p className="lib-hub-desc">
-            {onFavorites
-              ? "Сохранённые гарнитуры в этом браузере."
-              : "19 гарнитур — поиск, подборки и избранное."}
-          </p>
-        </div>
+        <h1 className="lib-hub-title">
+          {onFavorites ? "Избранное" : "Библиотека"}
+        </h1>
         <nav className="lib-hub-tabs" aria-label="Разделы библиотеки">
           <NavLink
             to="/library"

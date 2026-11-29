@@ -1,3 +1,8 @@
+import {
+  type ReactNode,
+  useCallback,
+  useState,
+} from "react";
 import { NavLink, Outlet, Link, useLocation } from "react-router-dom";
 import {
   CheckSquare,
@@ -19,12 +24,20 @@ const TOOLS = [
   { to: "/lab/work/tester", label: "Тестер", icon: Type },
 ] as const;
 
+export type LabWorkOutletContext = {
+  setBarChrome: (node: ReactNode) => void;
+};
+
 /** Nested work tools under Лаборатория — not in primary rail. */
 export function LabWorkspace() {
   const family = useActiveFamily();
   const { saveDraft } = useAppState();
   const location = useLocation();
   const isEditor = location.pathname.includes("/lab/work/editor");
+  const [barChrome, setBarChromeState] = useState<ReactNode>(null);
+  const setBarChrome = useCallback((node: ReactNode) => {
+    setBarChromeState(node);
+  }, []);
 
   return (
     <div className="lab-work">
@@ -40,7 +53,13 @@ export function LabWorkspace() {
           <span className="lab-work-family">{family.name}</span>
         </div>
         <div className="lab-work-actions">
-          <nav className="lab-work-tabs lab-work-tabs-icons" aria-label="Инструменты шрифта">
+          {barChrome ? (
+            <div className="lab-work-bar-chrome">{barChrome}</div>
+          ) : null}
+          <nav
+            className="lab-work-tabs lab-work-tabs-icons"
+            aria-label="Инструменты шрифта"
+          >
             {TOOLS.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
@@ -69,7 +88,7 @@ export function LabWorkspace() {
         </div>
       </div>
       <div className="lab-work-body">
-        <Outlet />
+        <Outlet context={{ setBarChrome } satisfies LabWorkOutletContext} />
       </div>
     </div>
   );
