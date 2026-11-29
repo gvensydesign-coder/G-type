@@ -21,7 +21,7 @@
 .lib-hub-tabs {
   --glass-alpha: 0.74;
   display: inline-flex;
-  padding: 3px;
+  padding: var(--space-1);
   gap: 2px;
   background: rgb(var(--glass-tint) / var(--glass-alpha));
   backdrop-filter: blur(calc(var(--glass-blur) + 2px));

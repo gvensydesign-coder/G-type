@@ -396,8 +396,8 @@
   position: absolute;
   inset: 16% 10%;
   pointer-events: none;
-  border-top: 1px dashed rgb(81 73 181 / 0.35);
-  border-bottom: 1px dashed rgb(239 113 98 / 0.45);
+  border-top: 1px dashed color-mix(in srgb, var(--focus) 35%, transparent);
+  border-bottom: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .es-metrics::before {
@@ -406,7 +406,7 @@
   left: 0;
   right: 0;
   top: 58%;
-  border-top: 1px solid rgb(101 101 114 / 0.35);
+  border-top: 1px solid color-mix(in srgb, var(--muted) 45%, transparent);
 }
 
 .es-metrics-cap,

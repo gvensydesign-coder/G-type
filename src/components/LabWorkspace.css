@@ -31,8 +31,8 @@
   --glass-alpha: 0.74;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px;
+  gap: var(--space-1);
+  padding: var(--space-1);
   background: rgb(var(--glass-tint) / var(--glass-alpha));
   backdrop-filter: blur(calc(var(--glass-blur) + 2px));
   -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 2px));
@@ -68,14 +68,14 @@
 .lab-work-hist-sep {
   width: 1px;
   height: 18px;
-  margin: 0 2px;
+  margin: 0 var(--space-1);
   background: var(--line);
 }
 
 .lab-work-hist-zoom {
-  min-width: 44px;
+  min-width: var(--row-height);
   height: 28px;
-  padding: 0 8px;
+  padding: 0 var(--space-2);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -180,7 +180,8 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .lab-work-tabs {
+  .lab-work-tabs,
+  .lab-work-hist {
     background: var(--well);
     backdrop-filter: none;
   }
